@@ -16,3 +16,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0006](0006-ferramentas-mcp-e-idioma.md) | Ferramentas MCP, idioma e formato da resposta | proposta |
 | [0007](0007-conector-remoto-http-e-cota.md) | Conector remoto: Streamable HTTP e cota anônima | proposta |
 | [0008](0008-fase-3-focus-e-ptax.md) | Fase 3 antecipada: Focus (Olinda) e PTAX | proposta |
+| [0009](0009-fase-4-sidra-caged-e-degraus.md) | Fase 4 antecipada: SIDRA, CAGED e degraus de acesso | proposta |

@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from mcp_sgs import __version__
 from mcp_sgs.fontes.focus import FonteFocus, IndicadorFocus, RespostaFocus
 from mcp_sgs.fontes.sgs import FonteSGS
+from mcp_sgs.fontes.sidra import FonteSidra, RespostaSidra
 from mcp_sgs.nucleo.cache import CacheEmDisco, FonteComCache
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
 from mcp_sgs.nucleo.fonte import ErroFonte, Fonte, PeriodoInvalido
@@ -54,8 +55,10 @@ def criar_servidor(
     fonte: Fonte | None = None,
     lacunas: RegistroLacunas | None = None,
     focus: FonteFocus | None = None,
+    sidra: FonteSidra | None = None,
 ) -> MCPServer:
-    """Monta o servidor. Focus (fase 3) só entra com ``MCP_SGS_FOCUS=1`` ou ``focus``."""
+    """Monta o servidor. Focus (fase 3) e SIDRA (fase 4) só entram com
+    ``MCP_SGS_FOCUS=1`` / ``MCP_SGS_SIDRA=1`` ou passando a fonte."""
     servico = ServicoSeries(
         fonte=fonte or FonteComCache(FonteSGS(), CacheEmDisco()),
         catalogo=catalogo_padrao(),
@@ -203,6 +206,29 @@ def criar_servidor(
             respondentes por data de coleta). É previsão de mercado, não dado oficial."""
             try:
                 return fonte_focus.anuais(indicador, ano_referencia, data_inicial, data_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
+
+    if sidra is None and os.environ.get("MCP_SGS_SIDRA") == "1":
+        sidra = FonteSidra()
+    if sidra is not None:
+        fonte_sidra = sidra
+
+        @servidor.tool(title="Tabela do SIDRA (IBGE)", annotations=so_leitura)
+        def obter_tabela_sidra(
+            tabela: Annotated[int, Field(gt=0, description="Número da tabela, ex.: 1737.")],
+            variavel: Annotated[int, Field(gt=0, description="Código da variável, ex.: 63.")],
+            periodo_inicial: Annotated[
+                str, Field(pattern=r"^\d{4}(\d{2})?$", description="AAAA ou AAAAMM.")
+            ],
+            periodo_final: Annotated[
+                str, Field(pattern=r"^\d{4}(\d{2})?$", description="AAAA ou AAAAMM.")
+            ],
+        ) -> RespostaSidra:
+            """Valores de uma variável de uma tabela do SIDRA, nível Brasil, com
+            proveniência. Fora do catálogo curado: confira a unidade na resposta."""
+            try:
+                return fonte_sidra.obter(tabela, variavel, periodo_inicial, periodo_final)
             except (ErroFonte, PeriodoInvalido) as erro:
                 raise ToolError(str(erro)) from erro
 

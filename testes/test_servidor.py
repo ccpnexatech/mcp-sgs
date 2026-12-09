@@ -81,3 +81,15 @@ def test_focus_so_aparece_quando_ligado(tmp_path: Path) -> None:
         fonte=FonteFalsa({}), lacunas=RegistroLacunas(pasta=tmp_path), focus=FonteFocus()
     )
     assert "obter_expectativas_focus" in anyio.run(_nomes, ligado)
+
+
+def test_sidra_so_aparece_quando_ligado(tmp_path: Path) -> None:
+    from mcp_sgs.fontes.sidra import FonteSidra
+
+    async def _nomes(srv: Any) -> set[str]:
+        return {t.name for t in await srv.list_tools()}
+
+    ligado = criar_servidor(
+        fonte=FonteFalsa({}), lacunas=RegistroLacunas(pasta=tmp_path), sidra=FonteSidra()
+    )
+    assert "obter_tabela_sidra" in anyio.run(_nomes, ligado)

@@ -5,7 +5,7 @@
 
 Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistentes de IA acesso verificado às séries do **SGS** (Sistema Gerenciador de Séries Temporais) do Banco Central do Brasil.
 
-> **Situação:** fase 1 (MVP local) em construção. As quatro ferramentas funcionam via stdio. O catálogo ainda aguarda revisão metodológica e a bateria de perguntas do portão da fase 1 ainda não foi rodada.
+> **Situação:** código das fases 1 a 4 escrito; nada publicado. As quatro ferramentas da fase 1 funcionam via stdio; o modo HTTP (fase 2) está pronto para implantar; Focus e SIDRA (fases 3 e 4) existem desligados por padrão. Pendências: revisão metodológica do catálogo, rodar a bateria do portão da fase 1, hospedagem, CAGED e os degraus pagos (ver ADRs 0007 a 0009).
 
 ## Por que existe
 
@@ -57,6 +57,7 @@ Variáveis de ambiente:
 | `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
 | `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
 | `MCP_SGS_FOCUS` | `0` | `1` registra `obter_expectativas_focus` (fase 3, acessa `olinda.bcb.gov.br`) |
+| `MCP_SGS_SIDRA` | `0` | `1` registra `obter_tabela_sidra` (fase 4, acessa `apisidra.ibge.gov.br`) |
 
 ### Modo HTTP (conector remoto, fase 2)
 
