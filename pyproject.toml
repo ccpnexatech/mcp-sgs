@@ -21,6 +21,9 @@ dependencies = [
     "pyyaml>=6.0.2,<7",
 ]
 
+[project.scripts]
+mcp-sgs = "mcp_sgs.transporte.stdio:main"
+
 [dependency-groups]
 dev = [
     "mypy>=1.13",
@@ -50,7 +53,7 @@ select = ["E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF", "ANN"]
 ignore = ["N818"]
 
 [tool.ruff.lint.per-file-ignores]
-"testes/**" = ["S101"]
+"testes/**" = ["S101", "ANN401"]
 
 [tool.mypy]
 strict = true

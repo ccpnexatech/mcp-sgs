@@ -5,7 +5,7 @@
 
 Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistentes de IA acesso verificado às séries do **SGS** (Sistema Gerenciador de Séries Temporais) do Banco Central do Brasil.
 
-> **Situação:** fase 0 (fundação). Este repositório tem só o esqueleto do projeto. Nenhuma ferramenta funciona ainda.
+> **Situação:** fase 1 (MVP local) em construção. As quatro ferramentas funcionam via stdio. O catálogo ainda aguarda revisão metodológica e a bateria de perguntas do portão da fase 1 ainda não foi rodada.
 
 ## Por que existe
 
@@ -19,7 +19,7 @@ Quando um assistente de IA responde números econômicos de memória, ele erra: 
 4. **Privacidade por padrão:** nada sai da sua máquina sem você ativar.
 5. **Pouco e bem feito.**
 
-## Ferramentas previstas (fase 1)
+## Ferramentas (fase 1)
 
 | Ferramenta | O que faz |
 | --- | --- |
@@ -27,6 +27,49 @@ Quando um assistente de IA responde números econômicos de memória, ele erra: 
 | `descrever_serie` | Código → metadados (unidade, periodicidade, notas) |
 | `obter_serie` | Código, datas e transformação opcional → valores com proveniência |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
+
+## Instalação e uso
+
+Requer Python 3.12+ e [uv](https://docs.astral.sh/uv/). Enquanto não há versão no PyPI, instale a partir do repositório:
+
+```bash
+uv tool install git+https://github.com/ccpnexatech/mcp-sgs
+mcp-sgs --version
+```
+
+Configuração no Claude Desktop (`claude_desktop_config.json`) ou em outro cliente MCP via stdio:
+
+```json
+{
+  "mcpServers": {
+    "sgs": {
+      "command": "mcp-sgs",
+      "env": { "MCP_SGS_LACUNAS": "0" }
+    }
+  }
+}
+```
+
+Variáveis de ambiente:
+
+| Variável | Padrão | O que faz |
+| --- | --- | --- |
+| `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
+| `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
+
+### Transformações
+
+| Nome | Para séries | O que calcula |
+| --- | --- | --- |
+| `acumulado_12_meses` | taxa mensal | Juros compostos dos últimos 12 meses |
+| `acumulado_no_periodo` | taxa | Acumulado do início do período até cada data |
+| `numero_indice` | taxa | Índice encadeado, primeira data = 100 |
+| `variacao_percentual` | nível | Variação contra o período anterior |
+| `variacao_12_meses` | nível mensal | Variação contra o mesmo mês do ano anterior |
+| `rebasear` | nível | Primeira data = 100 |
+| `deflacionar` | nível mensal | A preços do mês-base, pelo IPCA (433) ou outra taxa mensal do catálogo |
+
+Todas usam `Decimal` e arredondam para 4 casas só no fim. Quando existe série oficial com o mesmo cálculo (ex.: IPCA acumulado em 12 meses, série 13522), a resposta avisa.
 
 ## Roadmap
 
