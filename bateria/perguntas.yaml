@@ -1,0 +1,131 @@
+# Bateria de perguntas do portão da fase 1.
+#
+# Cada pergunta tem um gabarito definido por uma série oficial e uma data, nunca por
+# um número digitado. O valor esperado é baixado da API do SGS por avaliar.py e
+# guardado em gabarito.json com URL e data da consulta.
+#
+# gabarito.transformacao (opcional) aplica a transformação testada do núcleo ao
+# período [inicio, fim] e usa o valor da data final.
+# tolerancia: diferença absoluta aceita, na unidade da série.
+
+perguntas:
+  - id: ipca-mensal-dez24
+    pergunta: "Qual foi a variação do IPCA em dezembro de 2024?"
+    gabarito: {codigo: 433, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ipca-12m-dez24
+    pergunta: "Qual foi o IPCA acumulado em 12 meses até dezembro de 2024?"
+    gabarito: {codigo: 13522, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ipca-ano-2023
+    pergunta: "Qual foi a inflação oficial (IPCA) de 2023?"
+    gabarito: {codigo: 13522, inicio: 2023-12-01, fim: 2023-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ipca-mensal-jun23
+    pergunta: "Quanto variou o IPCA em junho de 2023?"
+    gabarito: {codigo: 433, inicio: 2023-06-01, fim: 2023-06-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ipca-1sem24
+    pergunta: "Qual foi o IPCA acumulado no primeiro semestre de 2024?"
+    gabarito: {codigo: 433, inicio: 2024-01-01, fim: 2024-06-01, transformacao: acumulado_no_periodo}
+    tolerancia: 0.01
+  - id: inpc-jan24
+    pergunta: "Qual foi o INPC de janeiro de 2024?"
+    gabarito: {codigo: 188, inicio: 2024-01-01, fim: 2024-01-01, transformacao: null}
+    tolerancia: 0.01
+  - id: igpm-mai23
+    pergunta: "Quanto variou o IGP-M em maio de 2023?"
+    gabarito: {codigo: 189, inicio: 2023-05-01, fim: 2023-05-01, transformacao: null}
+    tolerancia: 0.01
+  - id: igpm-12m-dez24
+    pergunta: "Qual foi o IGP-M acumulado em 12 meses até dezembro de 2024?"
+    gabarito: {codigo: 189, inicio: 2024-12-01, fim: 2024-12-01, transformacao: acumulado_12_meses}
+    tolerancia: 0.01
+  - id: igpdi-out24
+    pergunta: "Qual foi o IGP-DI de outubro de 2024?"
+    gabarito: {codigo: 190, inicio: 2024-10-01, fim: 2024-10-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ipca15-mar24
+    pergunta: "Qual foi o IPCA-15 de março de 2024?"
+    gabarito: {codigo: 7478, inicio: 2024-03-01, fim: 2024-03-01, transformacao: null}
+    tolerancia: 0.01
+  - id: monitorados-jan24
+    pergunta: "Quanto variaram os preços monitorados do IPCA em janeiro de 2024?"
+    gabarito: {codigo: 4449, inicio: 2024-01-01, fim: 2024-01-01, transformacao: null}
+    tolerancia: 0.01
+  - id: nucleo-ma-dez24
+    pergunta: "Qual foi o núcleo do IPCA por médias aparadas com suavização em dezembro de 2024?"
+    gabarito: {codigo: 4466, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: meta-selic-31dez24
+    pergunta: "Qual era a meta da taxa Selic em 31 de dezembro de 2024?"
+    gabarito: {codigo: 432, inicio: 2024-12-31, fim: 2024-12-31, transformacao: null}
+    tolerancia: 0.01
+  - id: meta-selic-01jun23
+    pergunta: "Qual era a meta Selic em 1º de junho de 2023?"
+    gabarito: {codigo: 432, inicio: 2023-06-01, fim: 2023-06-01, transformacao: null}
+    tolerancia: 0.01
+  - id: selic-mes-out24
+    pergunta: "Qual foi a Selic acumulada no mês de outubro de 2024?"
+    gabarito: {codigo: 4390, inicio: 2024-10-01, fim: 2024-10-01, transformacao: null}
+    tolerancia: 0.01
+  - id: selic-12m-dez24
+    pergunta: "Qual foi a Selic acumulada em 12 meses até dezembro de 2024?"
+    gabarito: {codigo: 4390, inicio: 2024-12-01, fim: 2024-12-01, transformacao: acumulado_12_meses}
+    tolerancia: 0.01
+  - id: cdi-mes-mar24
+    pergunta: "Qual foi o CDI acumulado em março de 2024?"
+    gabarito: {codigo: 4391, inicio: 2024-03-01, fim: 2024-03-01, transformacao: null}
+    tolerancia: 0.01
+  - id: cdi-12m-jun24
+    pergunta: "Qual foi o CDI acumulado em 12 meses até junho de 2024?"
+    gabarito: {codigo: 4391, inicio: 2024-06-01, fim: 2024-06-01, transformacao: acumulado_12_meses}
+    tolerancia: 0.01
+  - id: desocupacao-dez24
+    pergunta: "Qual foi a taxa de desocupação da PNAD Contínua no trimestre encerrado em dezembro de 2024?"
+    gabarito: {codigo: 24369, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: desocupacao-jun23
+    pergunta: "Qual foi a taxa de desocupação no trimestre encerrado em junho de 2023?"
+    gabarito: {codigo: 24369, inicio: 2023-06-01, fim: 2023-06-01, transformacao: null}
+    tolerancia: 0.01
+  - id: dbgg-dez24
+    pergunta: "Qual era a dívida bruta do governo geral, em % do PIB, em dezembro de 2024?"
+    gabarito: {codigo: 13762, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: dlsp-dez23
+    pergunta: "Qual era a dívida líquida do setor público, em % do PIB, em dezembro de 2023?"
+    gabarito: {codigo: 4513, inicio: 2023-12-01, fim: 2023-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: credito-saldo-dez24
+    pergunta: "Qual era o saldo total da carteira de crédito em dezembro de 2024, em R$ milhões?"
+    gabarito: {codigo: 20539, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.5
+  - id: inadimplencia-dez24
+    pergunta: "Qual era a inadimplência da carteira de crédito total em dezembro de 2024?"
+    gabarito: {codigo: 21082, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: juros-credito-dez24
+    pergunta: "Qual era a taxa média de juros das operações de crédito em dezembro de 2024?"
+    gabarito: {codigo: 20714, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.01
+  - id: reservas-dez24
+    pergunta: "Qual era o total das reservas internacionais em dezembro de 2024, em US$ milhões?"
+    gabarito: {codigo: 3546, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.5
+  - id: pib-2023
+    pergunta: "Quanto o PIB brasileiro cresceu em 2023?"
+    gabarito: {codigo: 7326, inicio: 2023-01-01, fim: 2023-01-01, transformacao: null}
+    tolerancia: 0.01
+  - id: pib-2022
+    pergunta: "Quanto o PIB brasileiro cresceu em 2022?"
+    gabarito: {codigo: 7326, inicio: 2022-01-01, fim: 2022-01-01, transformacao: null}
+    tolerancia: 0.01
+  - id: ibcbr-12m-dez24
+    pergunta: "Quanto o IBC-Br (sem ajuste) variou em dezembro de 2024 contra dezembro de 2023?"
+    gabarito: {codigo: 24363, inicio: 2024-12-01, fim: 2024-12-01, transformacao: variacao_12_meses}
+    tolerancia: 0.01
+  - id: pib-mensal-dez24
+    pergunta: "Qual foi o PIB mensal em valores correntes em dezembro de 2024, em R$ milhões?"
+    gabarito: {codigo: 4380, inicio: 2024-12-01, fim: 2024-12-01, transformacao: null}
+    tolerancia: 0.5
