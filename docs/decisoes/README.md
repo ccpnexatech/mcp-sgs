@@ -11,3 +11,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0001](0001-registrar-decisoes-em-adr.md) | Registrar decisões em ADR | aceita |
 | [0002](0002-licenca-apache-2.md) | Licença do código: Apache-2.0 | proposta |
 | [0003](0003-ferramentas-de-desenvolvimento.md) | Ferramentas de desenvolvimento e CI | proposta |
+| [0004](0004-adaptador-sgs-e-cache.md) | Adaptador do SGS e cache local | proposta |
