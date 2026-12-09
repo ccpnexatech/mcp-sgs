@@ -1,0 +1,33 @@
+# Como contribuir
+
+Obrigado pelo interesse. O projeto está na fase 0 (fundação), então a maior ajuda agora é opinar nas issues abertas e sugerir séries para o catálogo.
+
+## Fluxo
+
+1. Faça um fork e crie uma branch a partir de `main`.
+2. Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/) nos commits e no título do PR (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `ci:`, `build:`, `chore:`).
+3. Rode localmente: `uv run ruff check`, `uv run ruff format --check`, `uv run mypy` e `uv run pytest`.
+4. Abra o PR. Ninguém dá push direto em `main`.
+
+## O que um PR precisa para entrar
+
+- CI verde.
+- Revisão metodológica, se mexer em `catalogo/` ou em notas metodológicas.
+- ADR em `docs/decisoes/` para nova fonte, novo domínio de rede ou nova regra.
+- Aprovação final do mantenedor.
+
+## Regras de exatidão
+
+- Nenhum valor de série é escrito à mão no código. Valores de referência ficam em `testes/referencias/`, com link da fonte oficial e data da consulta.
+- Todo cálculo econômico é uma função pura, com teste contra valor oficial.
+- Testes da CI não acessam a rede.
+
+## Dependências
+
+Prefira poucas, mantidas e com licença compatível com Apache-2.0. Toda dependência nova entra pelo `uv add`, que atualiza o `uv.lock` com hashes.
+
+## Papéis
+
+- **Mantenedor:** merge e versões.
+- **Revisor metodológico:** catálogo e notas.
+- **Contribuidor:** issues e PRs via fork.

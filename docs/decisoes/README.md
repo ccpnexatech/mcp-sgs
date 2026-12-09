@@ -1,0 +1,13 @@
+# Registro de decisões (ADR)
+
+Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contexto, decisão, alternativas e consequências.
+
+- Nome do arquivo: `NNNN-titulo-curto.md`, numeração sequencial.
+- Status: `proposta`, `aceita`, `substituída por NNNN` ou `rejeitada`.
+- Um ADR aceito não é editado; uma mudança de rumo gera um ADR novo que o substitui.
+
+| ADR | Título | Status |
+| --- | --- | --- |
+| [0001](0001-registrar-decisoes-em-adr.md) | Registrar decisões em ADR | aceita |
+| [0002](0002-licenca-apache-2.md) | Licença do código: Apache-2.0 | proposta |
+| [0003](0003-ferramentas-de-desenvolvimento.md) | Ferramentas de desenvolvimento e CI | proposta |
