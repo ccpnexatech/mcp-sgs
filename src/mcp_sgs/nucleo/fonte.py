@@ -28,6 +28,10 @@ class Observacao(BaseModel):
 
     data: date
     valor: Decimal | None = Field(description="Valor oficial; None quando a fonte não traz valor.")
+    data_fim: date | None = Field(
+        default=None,
+        description="Fim do período de referência, quando a fonte informa (ex.: poupança).",
+    )
 
 
 class Proveniencia(BaseModel):

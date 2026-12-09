@@ -33,6 +33,7 @@ class TipoValor(StrEnum):
 
     TAXA = "taxa"  # variação percentual por período (ex.: IPCA % a.m.)
     NIVEL = "nivel"  # nível ou número-índice (ex.: IBC-Br, saldo em R$)
+    OUTRO = "outro"  # taxa anualizada, acumulado pronto, razão: sem transformação
 
 
 class ErroTransformacao(ValueError):

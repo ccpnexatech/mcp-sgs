@@ -173,7 +173,13 @@ def interpretar(corpo: bytes) -> list[Observacao]:
                 raise ErroFonte(f"Valor inválido no SGS: {bruto!r}") from erro
             if not valor.is_finite():
                 raise ErroFonte(f"Valor não finito no SGS: {bruto!r}")
-        observacoes.append(Observacao(data=dia, valor=valor))
+        data_fim = None
+        if item.get("dataFim"):
+            try:
+                data_fim = datetime.strptime(str(item["dataFim"]), "%d/%m/%Y").date()
+            except ValueError as erro:
+                raise ErroFonte(f"Data final inválida no SGS: {item['dataFim']!r}") from erro
+        observacoes.append(Observacao(data=dia, valor=valor, data_fim=data_fim))
     return observacoes
 
 

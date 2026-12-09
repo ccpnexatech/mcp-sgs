@@ -184,3 +184,10 @@ def test_limitador_espera_quando_estoura() -> None:
     limitador.aguardar()
     limitador.aguardar()
     assert esperas == [50.0]
+
+
+def test_interpretar_le_data_fim_da_poupanca() -> None:
+    corpo = b'[{"data": "03/12/2026", "dataFim": "03/01/2027", "valor": "0.6395"}]'
+    obs = interpretar(corpo)[0]
+    assert obs.data_fim == date(2027, 1, 3)
+    assert obs.valor == Decimal("0.6395")
