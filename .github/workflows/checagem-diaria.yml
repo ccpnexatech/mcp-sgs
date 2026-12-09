@@ -1,0 +1,26 @@
+name: Checagem diária contra a API do SGS
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checar:
+    name: Referências e catálogo contra a API real
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências (lockfile com hashes)
+        run: uv sync --locked
+      - name: Checar (só https://api.bcb.gov.br)
+        run: uv run python scripts/checagem_api.py
