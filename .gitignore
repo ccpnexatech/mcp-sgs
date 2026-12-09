@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Ambientes e ferramentas
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Cache local de séries (nunca versionar dados baixados)
+.cache/
+cache/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.exemplo
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
