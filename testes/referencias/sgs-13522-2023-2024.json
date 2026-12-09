@@ -1,0 +1,105 @@
+{
+  "codigo": 13522,
+  "nome": "IPCA - acumulado em 12 meses (%)",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados?formato=json&dataInicial=01/01/2023&dataFinal=31/12/2024",
+  "consultado_em": "2026-12-06T16:16:00Z",
+  "observacao": "Resposta da API do SGS copiada sem alteração. Conferida pela checagem diária contra a API real (verificar_referencias.py).",
+  "dados": [
+    {
+      "data": "01/01/2023",
+      "valor": "5.77"
+    },
+    {
+      "data": "01/02/2023",
+      "valor": "5.60"
+    },
+    {
+      "data": "01/03/2023",
+      "valor": "4.65"
+    },
+    {
+      "data": "01/04/2023",
+      "valor": "4.18"
+    },
+    {
+      "data": "01/05/2023",
+      "valor": "3.94"
+    },
+    {
+      "data": "01/06/2023",
+      "valor": "3.16"
+    },
+    {
+      "data": "01/07/2023",
+      "valor": "3.99"
+    },
+    {
+      "data": "01/08/2023",
+      "valor": "4.61"
+    },
+    {
+      "data": "01/09/2023",
+      "valor": "5.19"
+    },
+    {
+      "data": "01/10/2023",
+      "valor": "4.82"
+    },
+    {
+      "data": "01/11/2023",
+      "valor": "4.68"
+    },
+    {
+      "data": "01/12/2023",
+      "valor": "4.62"
+    },
+    {
+      "data": "01/01/2024",
+      "valor": "4.51"
+    },
+    {
+      "data": "01/02/2024",
+      "valor": "4.50"
+    },
+    {
+      "data": "01/03/2024",
+      "valor": "3.93"
+    },
+    {
+      "data": "01/04/2024",
+      "valor": "3.69"
+    },
+    {
+      "data": "01/05/2024",
+      "valor": "3.93"
+    },
+    {
+      "data": "01/06/2024",
+      "valor": "4.23"
+    },
+    {
+      "data": "01/07/2024",
+      "valor": "4.50"
+    },
+    {
+      "data": "01/08/2024",
+      "valor": "4.24"
+    },
+    {
+      "data": "01/09/2024",
+      "valor": "4.42"
+    },
+    {
+      "data": "01/10/2024",
+      "valor": "4.76"
+    },
+    {
+      "data": "01/11/2024",
+      "valor": "4.87"
+    },
+    {
+      "data": "01/12/2024",
+      "valor": "4.83"
+    }
+  ]
+}

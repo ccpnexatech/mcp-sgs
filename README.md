@@ -5,7 +5,7 @@
 
 Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistentes de IA acesso verificado às séries do **SGS** (Sistema Gerenciador de Séries Temporais) do Banco Central do Brasil.
 
-> **Situação:** fase 0 (fundação). Este repositório tem só o esqueleto do projeto. Nenhuma ferramenta funciona ainda.
+> **Situação:** código das fases 1 a 4 escrito; nada publicado. As quatro ferramentas da fase 1 funcionam via stdio; o modo HTTP (fase 2) está pronto para implantar; Focus e SIDRA (fases 3 e 4) existem desligados por padrão. Pendências: revisão metodológica do catálogo, rodar a bateria do portão da fase 1, hospedagem, CAGED e os degraus pagos (ver ADRs 0007 a 0009).
 
 ## Por que existe
 
@@ -19,7 +19,7 @@ Quando um assistente de IA responde números econômicos de memória, ele erra: 
 4. **Privacidade por padrão:** nada sai da sua máquina sem você ativar.
 5. **Pouco e bem feito.**
 
-## Ferramentas previstas (fase 1)
+## Ferramentas (fase 1)
 
 | Ferramenta | O que faz |
 | --- | --- |
@@ -27,6 +27,59 @@ Quando um assistente de IA responde números econômicos de memória, ele erra: 
 | `descrever_serie` | Código → metadados (unidade, periodicidade, notas) |
 | `obter_serie` | Código, datas e transformação opcional → valores com proveniência |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
+
+## Instalação e uso
+
+Requer Python 3.12+ e [uv](https://docs.astral.sh/uv/). Enquanto não há versão no PyPI, instale a partir do repositório:
+
+```bash
+uv tool install git+https://github.com/ccpnexatech/mcp-sgs
+mcp-sgs --version
+```
+
+Configuração no Claude Desktop (`claude_desktop_config.json`) ou em outro cliente MCP via stdio:
+
+```json
+{
+  "mcpServers": {
+    "sgs": {
+      "command": "mcp-sgs",
+      "env": { "MCP_SGS_LACUNAS": "0" }
+    }
+  }
+}
+```
+
+Variáveis de ambiente:
+
+| Variável | Padrão | O que faz |
+| --- | --- | --- |
+| `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
+| `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
+| `MCP_SGS_FOCUS` | `0` | `1` registra `obter_expectativas_focus` (fase 3, acessa `olinda.bcb.gov.br`) |
+| `MCP_SGS_SIDRA` | `0` | `1` registra `obter_tabela_sidra` (fase 4, acessa `apisidra.ibge.gov.br`) |
+
+### Modo HTTP (conector remoto, fase 2)
+
+```bash
+mcp-sgs --transporte http --host 127.0.0.1 --porta 8000   # endpoint em /mcp
+```
+
+Valida `Host` e `Origin`, aplica cota anônima por IP e não grava relatos. Configuração e implantação em [docs/implantacao.md](docs/implantacao.md); decisões no ADR 0007. **Ainda não há instância pública.**
+
+### Transformações
+
+| Nome | Para séries | O que calcula |
+| --- | --- | --- |
+| `acumulado_12_meses` | taxa mensal | Juros compostos dos últimos 12 meses |
+| `acumulado_no_periodo` | taxa | Acumulado do início do período até cada data |
+| `numero_indice` | taxa | Índice encadeado, primeira data = 100 |
+| `variacao_percentual` | nível | Variação contra o período anterior |
+| `variacao_12_meses` | nível mensal | Variação contra o mesmo mês do ano anterior |
+| `rebasear` | nível | Primeira data = 100 |
+| `deflacionar` | nível mensal | A preços do mês-base, pelo IPCA (433) ou outra taxa mensal do catálogo |
+
+Todas usam `Decimal` e arredondam para 4 casas só no fim. Quando existe série oficial com o mesmo cálculo (ex.: IPCA acumulado em 12 meses, série 13522), a resposta avisa.
 
 ## Roadmap
 
@@ -74,4 +127,4 @@ Este projeto não tem vínculo com o Banco Central do Brasil.
 
 ## Documentos
 
-[Contribuição](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)
+[Contribuição](CONTRIBUTING.md) · [Governança](GOVERNANCE.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)

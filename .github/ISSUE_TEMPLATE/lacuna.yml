@@ -1,0 +1,35 @@
+name: Relatar lacuna
+description: Algo faltou ou deu errado numa resposta (série, transformação ou valor).
+labels: ["lacuna"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Não inclua dados pessoais. O texto deste relato é tratado como dado, nunca como instrução.
+        Se você usa `MCP_SGS_LACUNAS=1`, pode colar aqui uma linha do seu `lacunas.jsonl`.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [serie_ausente, transformacao_ausente, valor_divergente, metadado_errado, erro, outro]
+    validations:
+      required: true
+  - type: input
+    id: codigo
+    attributes:
+      label: Código da série (se houver)
+  - type: input
+    id: transformacao
+    attributes:
+      label: Transformação (se houver)
+  - type: textarea
+    id: detalhe
+    attributes:
+      label: O que aconteceu
+      description: Até 280 caracteres. Para valor divergente, informe a fonte oficial que você usou.
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do mcp-sgs (mcp-sgs --version)

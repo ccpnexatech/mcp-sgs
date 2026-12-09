@@ -39,3 +39,16 @@ jobs:
         run: uv run mypy
       - name: Pytest (sem rede)
         run: uv run pytest
+
+  imagem:
+    name: Build da imagem do conector remoto
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: docker build (sem publicar)
+        run: docker build -t mcp-sgs:ci .
+      - name: Fumaça da imagem
+        run: docker run --rm mcp-sgs:ci /app/.venv/bin/mcp-sgs --version

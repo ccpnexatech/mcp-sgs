@@ -1,0 +1,274 @@
+"""Serviço do núcleo: junta catálogo, fonte e transformações numa resposta pronta.
+
+Independente de MCP: a camada de transporte só traduz entrada e saída.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from mcp_sgs.nucleo.catalogo import Catalogo, Periodicidade, Serie
+from mcp_sgs.nucleo.fonte import Fonte, Observacao, PeriodoInvalido, Proveniencia
+from mcp_sgs.nucleo.transformacoes import (
+    ErroTransformacao,
+    TipoValor,
+    deflacionar,
+    obter_transformacao,
+)
+
+MAX_OBSERVACOES = 5000
+DEFLATOR_PADRAO = 433
+AVISO_REVISAO = (
+    "Metadados do catálogo ainda sem revisão metodológica; confira unidade e notas "
+    "na página da série no SGS antes de publicar."
+)
+AVISO_FORA_DO_CATALOGO = (
+    "Série fora do catálogo curado: nome, unidade e periodicidade não foram revisados. "
+    "Transformações não estão disponíveis para ela."
+)
+
+
+class Ponto(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    data: date
+    valor: Decimal | None = Field(description="Valor exato como texto decimal; null se ausente.")
+    data_fim: date | None = None
+
+
+class MetadadosSerie(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    codigo: int
+    nome: str
+    unidade: str
+    periodicidade: str
+    tipo_valor: str
+    fonte_primaria: str
+    tema: str
+    notas: str
+    transformacoes_permitidas: list[str]
+    equivalentes_oficiais: dict[str, int]
+    revisao_metodologica: Literal["pendente", "revisada"]
+    revisado_por: str | None
+    url_metadados: str
+
+
+class RespostaSerie(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    codigo: int
+    nome: str
+    unidade: str
+    periodicidade: str
+    inicio: date
+    fim: date
+    transformacao: str | None
+    observacoes: list[Ponto]
+    proveniencia: list[Proveniencia]
+    avisos: list[str]
+    como_citar: str
+
+
+def url_metadados(codigo: int) -> str:
+    return (
+        "https://www3.bcb.gov.br/sgspub/consultarmetadados/consultarMetadadosSeries.do"
+        f"?method=consultarMetadadosSeriesInternet&hdOidSerieMetadados={codigo}"
+    )
+
+
+def metadados(serie: Serie) -> MetadadosSerie:
+    return MetadadosSerie(
+        codigo=serie.codigo,
+        nome=serie.nome,
+        unidade=serie.unidade,
+        periodicidade=serie.periodicidade.value,
+        tipo_valor=serie.tipo_valor.value,
+        fonte_primaria=serie.fonte_primaria,
+        tema=serie.tema,
+        notas=serie.notas,
+        transformacoes_permitidas=serie.transformacoes_permitidas(),
+        equivalentes_oficiais=dict(serie.equivalentes),
+        revisao_metodologica=serie.revisao.status,
+        revisado_por=serie.revisao.por,
+        url_metadados=url_metadados(serie.codigo),
+    )
+
+
+def _menos_meses(dia: date, meses: int) -> date:
+    total = dia.year * 12 + dia.month - 1 - meses
+    return date(total // 12, total % 12 + 1, 1)
+
+
+def _inicio_padrao(fim: date, periodicidade: Periodicidade | None) -> date:
+    if periodicidade == Periodicidade.DIARIA:
+        return fim - timedelta(days=30)
+    if periodicidade == Periodicidade.ANUAL:
+        return date(fim.year - 10, 1, 1)
+    return _menos_meses(date(fim.year, fim.month, 1), 12)
+
+
+def _recuo(periodicidade: Periodicidade, meses_anteriores: int) -> Callable[[date], date]:
+    """Quanto voltar antes do início para a transformação ter histórico."""
+    if meses_anteriores == 0:
+        return lambda d: d
+    if periodicidade == Periodicidade.MENSAL:
+        return lambda d: _menos_meses(date(d.year, d.month, 1), meses_anteriores)
+    if periodicidade == Periodicidade.TRIMESTRAL:
+        return lambda d: _menos_meses(date(d.year, d.month, 1), 3 * meses_anteriores)
+    if periodicidade == Periodicidade.ANUAL:
+        return lambda d: date(d.year - meses_anteriores, 1, 1)
+    return lambda d: d - timedelta(days=10 * meses_anteriores)
+
+
+class ServicoSeries:
+    def __init__(
+        self,
+        fonte: Fonte,
+        catalogo: Catalogo,
+        hoje: Callable[[], date] = lambda: datetime.now(UTC).date(),
+    ) -> None:
+        self._fonte = fonte
+        self._catalogo = catalogo
+        self._hoje = hoje
+
+    @property
+    def catalogo(self) -> Catalogo:
+        return self._catalogo
+
+    def buscar(self, termo: str, limite: int = 10) -> list[MetadadosSerie]:
+        return [metadados(s) for s in self._catalogo.buscar(termo, limite)]
+
+    def descrever(self, codigo: int) -> MetadadosSerie | None:
+        serie = self._catalogo.por_codigo(codigo)
+        return None if serie is None else metadados(serie)
+
+    def obter(
+        self,
+        codigo: int,
+        inicio: date | None = None,
+        fim: date | None = None,
+        transformacao: str | None = None,
+        data_base: date | None = None,
+        serie_deflatora: int = DEFLATOR_PADRAO,
+    ) -> RespostaSerie:
+        serie = self._catalogo.por_codigo(codigo)
+        avisos: list[str] = []
+        hoje = self._hoje()
+        fim = min(fim or hoje, hoje)
+        inicio = inicio or _inicio_padrao(fim, serie.periodicidade if serie else None)
+        if inicio > fim:
+            raise PeriodoInvalido("A data inicial é posterior à data final.")
+
+        if serie is None:
+            avisos.append(AVISO_FORA_DO_CATALOGO)
+            if transformacao:
+                raise ErroTransformacao(AVISO_FORA_DO_CATALOGO)
+        elif serie.revisao.status == "pendente":
+            avisos.append(AVISO_REVISAO)
+
+        if transformacao is None:
+            resultado = self._fonte.obter(codigo, inicio, fim)
+            observacoes = list(resultado.observacoes)
+            proveniencias = [resultado.proveniencia]
+            unidade = serie.unidade if serie else "não informada (série fora do catálogo)"
+        else:
+            assert serie is not None  # garantido acima  # noqa: S101
+            observacoes, proveniencias, unidade = self._transformar(
+                serie, transformacao, inicio, fim, data_base, serie_deflatora, avisos
+            )
+
+        observacoes = [o for o in observacoes if inicio <= o.data <= fim]
+        if len(observacoes) > MAX_OBSERVACOES:
+            raise PeriodoInvalido(
+                f"O período gera {len(observacoes)} observações (limite {MAX_OBSERVACOES}). "
+                "Peça um período menor."
+            )
+        if not observacoes:
+            avisos.append("O SGS não tem valores para esta série no período pedido.")
+        if any(o.valor is None for o in observacoes):
+            avisos.append(
+                "Algumas datas saíram sem valor (null): dado ausente na fonte ou histórico "
+                "insuficiente para a transformação. Nenhum valor foi estimado."
+            )
+
+        nome = serie.nome if serie else f"Série {codigo} do SGS"
+        return RespostaSerie(
+            codigo=codigo,
+            nome=nome,
+            unidade=unidade,
+            periodicidade=serie.periodicidade.value if serie else "não informada",
+            inicio=inicio,
+            fim=fim,
+            transformacao=transformacao,
+            observacoes=[
+                Ponto(data=o.data, valor=o.valor, data_fim=o.data_fim) for o in observacoes
+            ],
+            proveniencia=proveniencias,
+            avisos=avisos,
+            como_citar=(
+                f"Banco Central do Brasil, SGS, série {codigo} ({nome}). "
+                f"Consultado em {proveniencias[0].consultado_em:%d/%m/%Y}. Licença ODbL."
+            ),
+        )
+
+    def _transformar(
+        self,
+        serie: Serie,
+        nome: str,
+        inicio: date,
+        fim: date,
+        data_base: date | None,
+        serie_deflatora: int,
+        avisos: list[str],
+    ) -> tuple[list[Observacao], list[Proveniencia], str]:
+        t = obter_transformacao(nome)
+        if nome not in serie.transformacoes_permitidas():
+            permitidas = ", ".join(serie.transformacoes_permitidas()) or "nenhuma"
+            raise ErroTransformacao(
+                f"A transformação {nome!r} não se aplica à série {serie.codigo} "
+                f"({serie.tipo_valor.value}, {serie.periodicidade.value}). "
+                f"Permitidas: {permitidas}."
+            )
+        if nome in serie.equivalentes:
+            oficial = serie.equivalentes[nome]
+            avisos.append(
+                f"Existe série oficial com este cálculo: {oficial}. Prefira-a para citar; "
+                "o cálculo a partir de valores arredondados pode diferir na última casa."
+            )
+        busca_inicio = _recuo(serie.periodicidade, t.meses_anteriores)(inicio)
+        resultado = self._fonte.obter(serie.codigo, busca_inicio, fim)
+        proveniencias = [resultado.proveniencia]
+
+        if t.usa_deflator:
+            deflator = self._catalogo.por_codigo(serie_deflatora)
+            if (
+                deflator is None
+                or deflator.tipo_valor != TipoValor.TAXA
+                or deflator.periodicidade != Periodicidade.MENSAL
+            ):
+                raise ErroTransformacao(
+                    "A série deflatora precisa estar no catálogo e ser uma taxa mensal "
+                    "(ex.: 433, IPCA)."
+                )
+            nominais = [o for o in resultado.observacoes if o.data >= inicio]
+            if not nominais:
+                return [], proveniencias, serie.unidade
+            base = data_base or max(o.data for o in nominais)
+            fim_deflator = max(base, nominais[-1].data)
+            ini_deflator = min(nominais[0].data, base)
+            taxas = self._fonte.obter(deflator.codigo, ini_deflator, fim_deflator)
+            proveniencias.append(taxas.proveniencia)
+            transformadas = deflacionar(nominais, taxas.observacoes, base)
+            avisos.append(
+                f"Deflacionado pela série {deflator.codigo} ({deflator.nome}), a preços de "
+                f"{base:%m/%Y}."
+            )
+            return transformadas, proveniencias, f"{serie.unidade}, a preços de {base:%m/%Y}"
+
+        return t.funcao(resultado.observacoes), proveniencias, t.unidade

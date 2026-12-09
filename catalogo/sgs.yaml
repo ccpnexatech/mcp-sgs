@@ -1,12 +1,377 @@
-# Catálogo curado das séries do SGS (fase 1: cerca de 30 séries).
-# Cada entrada é revisada por um revisor metodológico antes do merge.
-# Nenhum valor numérico entra aqui: só metadados.
+# Catálogo curado das séries do SGS (fase 1).
 #
-# Formato previsto (a confirmar em ADR):
-# - codigo: <código no SGS>
-#   nome: ...
-#   unidade: ...
-#   periodicidade: mensal
-#   notas: ...
-#   revisado_por: ...
-series: []
+# Só metadados: nenhum valor numérico entra aqui.
+# Toda entrada nasce com revisao.status = pendente. Ela só passa a "revisada"
+# depois que um revisor metodológico confere nome, unidade, periodicidade e notas
+# nos metadados oficiais do SGS e registra o próprio nome em revisao.por.
+#
+# Campos:
+#   codigo           código no SGS
+#   nome             nome da série
+#   unidade          unidade do valor como publicado
+#   periodicidade    diaria | mensal | trimestral | anual
+#   tipo_valor       taxa (variação % por período) | nivel (nível ou índice) | outro
+#   fonte_primaria   instituição que produz o dado
+#   tema             precos | juros | atividade | trabalho | fiscal | credito | externo | cambio
+#   termos           palavras de busca em português
+#   notas            notas metodológicas curtas
+#   equivalentes     transformação -> código da série oficial que já traz o cálculo
+#   revisao          status (pendente | revisada) e por (nome do revisor)
+
+versao: 1
+
+series:
+  # ---------------------------------------------------------------- preços
+  - codigo: 433
+    nome: "Índice Nacional de Preços ao Consumidor Amplo (IPCA) - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: IBGE
+    tema: precos
+    termos: [ipca, inflação, inflacao oficial, preços ao consumidor, custo de vida]
+    notas: >-
+      Índice oficial de inflação do Brasil, referência do regime de metas.
+      Mede famílias com renda de 1 a 40 salários mínimos.
+    equivalentes:
+      acumulado_12_meses: 13522
+    revisao: {status: pendente, por: null}
+
+  - codigo: 13522
+    nome: "IPCA - acumulado em 12 meses"
+    unidade: "%"
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: IBGE
+    tema: precos
+    termos: [ipca 12 meses, inflação acumulada, inflação anual, inflação em 12 meses]
+    notas: >-
+      Calculado pelo IBGE a partir dos números-índice. Pode diferir em até 0,01 p.p.
+      do acumulado feito com as variações mensais já arredondadas (série 433).
+    revisao: {status: pendente, por: null}
+
+  - codigo: 7478
+    nome: "IPCA-15 - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: IBGE
+    tema: precos
+    termos: [ipca-15, ipca 15, prévia da inflação, previa inflacao]
+    notas: >-
+      Prévia do IPCA: coleta aproximadamente do dia 16 do mês anterior ao dia 15 do mês
+      de referência.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4449
+    nome: "IPCA - preços monitorados - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: "BCB, a partir de dados do IBGE"
+    tema: precos
+    termos: [preços administrados, monitorados, tarifas, energia, combustíveis]
+    notas: >-
+      Itens cujos preços dependem de contrato ou de órgão público (energia,
+      combustíveis, planos de saúde, transporte público, entre outros).
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4466
+    nome: "IPCA - núcleo por médias aparadas com suavização - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: "BCB, a partir de dados do IBGE"
+    tema: precos
+    termos: [núcleo, nucleo da inflação, médias aparadas, inflação subjacente]
+    notas: >-
+      Medida de núcleo calculada pelo BCB; exclui variações extremas e suaviza itens
+      com reajustes concentrados.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 188
+    nome: "Índice Nacional de Preços ao Consumidor (INPC) - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: IBGE
+    tema: precos
+    termos: [inpc, reajuste salarial, salário mínimo, inflação baixa renda]
+    notas: "Famílias com renda de 1 a 5 salários mínimos. Usado em reajustes de salário."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 189
+    nome: "Índice Geral de Preços do Mercado (IGP-M) - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: FGV
+    tema: precos
+    termos: [igp-m, igpm, aluguel, reajuste de aluguel, índice geral de preços]
+    notas: >-
+      Média ponderada de IPA (60%), IPC (30%) e INCC (10%). Coleta do dia 21 do mês
+      anterior ao dia 20 do mês de referência. Usado em contratos de aluguel.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 190
+    nome: "Índice Geral de Preços - Disponibilidade Interna (IGP-DI) - variação mensal"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: FGV
+    tema: precos
+    termos: [igp-di, igpdi, índice geral de preços]
+    notas: "Mesma composição do IGP-M, com coleta do dia 1 ao último dia do mês."
+    revisao: {status: pendente, por: null}
+
+  # ----------------------------------------------------------------- juros
+  - codigo: 432
+    nome: "Taxa de juros - meta Selic definida pelo Copom"
+    unidade: "% a.a."
+    periodicidade: diaria
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: juros
+    termos: [selic, meta selic, taxa básica de juros, copom, juros básicos]
+    notas: >-
+      Valor vigente em cada dia. Muda só nas reuniões do Copom (ou extraordinárias).
+      Para a taxa efetivamente praticada, ver séries 11, 1178 e 4390.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 11
+    nome: "Taxa de juros - Selic (taxa diária)"
+    unidade: "% a.d."
+    periodicidade: diaria
+    tipo_valor: taxa
+    fonte_primaria: BCB
+    tema: juros
+    termos: [selic diária, selic over, taxa selic efetiva]
+    notas: "Taxa média das operações compromissadas de um dia lastreadas em títulos públicos."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 1178
+    nome: "Taxa de juros - Selic anualizada base 252"
+    unidade: "% a.a."
+    periodicidade: diaria
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: juros
+    termos: [selic anualizada, selic efetiva anual, selic over anual]
+    notas: "Taxa Selic diária expressa em termos anuais (252 dias úteis)."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4390
+    nome: "Taxa de juros - Selic acumulada no mês"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: BCB
+    tema: juros
+    termos: [selic mensal, selic acumulada no mês, correção pela selic, juros de mora]
+    notas: >-
+      O mês corrente aparece com valor parcial (acumulado até a data). Usada para
+      correção de tributos federais pagos em atraso.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4189
+    nome: "Taxa de juros - Selic acumulada no mês anualizada base 252"
+    unidade: "% a.a."
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: juros
+    termos: [selic média mensal anualizada]
+    notas: "Selic acumulada no mês expressa em termos anuais (252 dias úteis)."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 12
+    nome: "Taxa de juros - CDI (taxa diária)"
+    unidade: "% a.d."
+    periodicidade: diaria
+    tipo_valor: taxa
+    fonte_primaria: B3
+    tema: juros
+    termos: [cdi, di, certificado de depósito interbancário, rendimento cdi]
+    notas: "Taxa DI de um dia. Referência de rentabilidade de aplicações de renda fixa."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4391
+    nome: "Taxa de juros - CDI acumulado no mês"
+    unidade: "% a.m."
+    periodicidade: mensal
+    tipo_valor: taxa
+    fonte_primaria: B3
+    tema: juros
+    termos: [cdi mensal, cdi acumulado]
+    notas: "O mês corrente aparece com valor parcial (acumulado até a data)."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 195
+    nome: "Depósitos de poupança (a partir de 04/05/2012) - rentabilidade no período"
+    unidade: "% no período"
+    periodicidade: diaria
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: juros
+    termos: [poupança, caderneta de poupança, rendimento da poupança]
+    notas: >-
+      Cada data é um dia de aniversário; o valor vale até a data final informada
+      (data_fim). Regra nova: 70% da Selic + TR quando a meta Selic for de até 8,5% a.a.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 20714
+    nome: "Taxa média de juros das operações de crédito - total"
+    unidade: "% a.a."
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: credito
+    termos: [juros do crédito, taxa média de juros, custo do crédito, juros bancários]
+    notas: "Média das concessões de pessoas físicas e jurídicas, recursos livres e direcionados."
+    revisao: {status: pendente, por: null}
+
+  # --------------------------------------------------------------- crédito
+  - codigo: 20539
+    nome: "Saldo da carteira de crédito - total"
+    unidade: "R$ milhões"
+    periodicidade: mensal
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: credito
+    termos: [crédito, saldo de crédito, carteira de crédito, estoque de crédito]
+    notas: "Valores nominais em fim de período, pessoas físicas e jurídicas."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 21082
+    nome: "Inadimplência da carteira de crédito - total"
+    unidade: "%"
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: credito
+    termos: [inadimplência, calote, atraso, crédito em atraso]
+    notas: "Percentual da carteira com atraso acima de 90 dias."
+    revisao: {status: pendente, por: null}
+
+  # ------------------------------------------------------------- atividade
+  - codigo: 24363
+    nome: "Índice de Atividade Econômica do Banco Central (IBC-Br)"
+    unidade: "índice"
+    periodicidade: mensal
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: atividade
+    termos: [ibc-br, ibcbr, atividade econômica, prévia do pib, pib mensal]
+    notas: "Sem ajuste sazonal. Compare com o mesmo mês do ano anterior (variacao_12_meses)."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 24364
+    nome: "Índice de Atividade Econômica do Banco Central (IBC-Br) - com ajuste sazonal"
+    unidade: "índice"
+    periodicidade: mensal
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: atividade
+    termos: [ibc-br dessazonalizado, ibc-br com ajuste, atividade econômica mensal]
+    notas: >-
+      Com ajuste sazonal: adequado para variação contra o mês anterior. A série inteira
+      pode ser revista a cada divulgação por causa do ajuste sazonal.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 4380
+    nome: "PIB mensal - valores correntes"
+    unidade: "R$ milhões"
+    periodicidade: mensal
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: atividade
+    termos: [pib mensal, produto interno bruto, pib nominal]
+    notas: >-
+      Estimativa do BCB em valores correntes, usada como denominador de razões fiscais.
+      Não é o PIB oficial do IBGE (trimestral).
+    revisao: {status: pendente, por: null}
+
+  - codigo: 7326
+    nome: "Produto Interno Bruto - taxa de variação real no ano"
+    unidade: "%"
+    periodicidade: anual
+    tipo_valor: outro
+    fonte_primaria: IBGE
+    tema: atividade
+    termos: [pib, crescimento do pib, pib anual, crescimento econômico]
+    notas: "Variação real do PIB no ano em relação ao ano anterior."
+    revisao: {status: pendente, por: null}
+
+  # --------------------------------------------------------------- trabalho
+  - codigo: 24369
+    nome: "Taxa de desocupação - PNAD Contínua"
+    unidade: "%"
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: IBGE
+    tema: trabalho
+    termos: [desemprego, desocupação, taxa de desemprego, pnad]
+    notas: >-
+      Trimestre móvel terminado no mês indicado. Trimestres móveis vizinhos têm dois
+      meses em comum; compare com o mesmo trimestre do ano anterior.
+    revisao: {status: pendente, por: null}
+
+  # ------------------------------------------------------------------ fiscal
+  - codigo: 4513
+    nome: "Dívida líquida do setor público - setor público consolidado"
+    unidade: "% do PIB"
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: fiscal
+    termos: [dívida líquida, dlsp, dívida pública, endividamento]
+    notas: "Razão sobre o PIB dos últimos 12 meses a preços correntes."
+    revisao: {status: pendente, por: null}
+
+  - codigo: 13762
+    nome: "Dívida bruta do governo geral"
+    unidade: "% do PIB"
+    periodicidade: mensal
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: fiscal
+    termos: [dívida bruta, dbgg, dívida pública bruta, endividamento]
+    notas: "Metodologia vigente desde 2008. Razão sobre o PIB dos últimos 12 meses."
+    revisao: {status: pendente, por: null}
+
+  # ---------------------------------------------------------------- externo
+  - codigo: 3546
+    nome: "Reservas internacionais - total"
+    unidade: "US$ milhões"
+    periodicidade: mensal
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: externo
+    termos: [reservas internacionais, reservas, reservas em dólar]
+    notas: "Conceito liquidez internacional, posição de fim de mês."
+    revisao: {status: pendente, por: null}
+
+  # ---------------------------------------------------------------- câmbio (fase 3)
+  - codigo: 1
+    nome: "Taxa de câmbio - livre - dólar americano (venda) - diário"
+    unidade: "R$/US$"
+    periodicidade: diaria
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: cambio
+    termos: [dólar, dolar, câmbio, cambio, ptax, ptax venda, cotação do dólar]
+    notas: >-
+      PTAX de venda: média das consultas do BCB aos dealers ao longo do dia, divulgada
+      no fim da tarde. Dias sem negociação não têm valor.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 10813
+    nome: "Taxa de câmbio - livre - dólar americano (compra) - diário"
+    unidade: "R$/US$"
+    periodicidade: diaria
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: cambio
+    termos: [dólar compra, ptax compra]
+    notas: "PTAX de compra. Para conversões contábeis costuma-se usar a de venda (série 1)."
+    revisao: {status: pendente, por: null}

@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado pelo interesse. O projeto está na fase 0 (fundação), então a maior ajuda agora é opinar nas issues abertas e sugerir séries para o catálogo.
+Obrigado pelo interesse. As maiores ajudas agora são: revisar metodologicamente as séries do catálogo (todas estão com revisão pendente), relatar lacunas e rodar a bateria de perguntas (`bateria/README.md`). Veja também [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Fluxo
 
@@ -21,6 +21,10 @@ Obrigado pelo interesse. O projeto está na fase 0 (fundação), então a maior 
 - Nenhum valor de série é escrito à mão no código. Valores de referência ficam em `testes/referencias/`, com link da fonte oficial e data da consulta.
 - Todo cálculo econômico é uma função pura, com teste contra valor oficial.
 - Testes da CI não acessam a rede.
+
+## Revisão metodológica do catálogo
+
+Para marcar uma série como revisada, confira na página de metadados do SGS (link em `descrever_serie`) o nome, a unidade, a periodicidade e as notas, corrija o que for preciso em `catalogo/sgs.yaml` e troque para `revisao: {status: revisada, por: "Seu Nome"}`. Um PR por grupo de séries facilita a revisão.
 
 ## Dependências
 
