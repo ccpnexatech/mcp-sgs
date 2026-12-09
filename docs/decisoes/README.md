@@ -14,3 +14,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0004](0004-adaptador-sgs-e-cache.md) | Adaptador do SGS e cache local | proposta |
 | [0005](0005-formato-do-catalogo.md) | Formato do catálogo e séries fora dele | proposta |
 | [0006](0006-ferramentas-mcp-e-idioma.md) | Ferramentas MCP, idioma e formato da resposta | proposta |
+| [0007](0007-conector-remoto-http-e-cota.md) | Conector remoto: Streamable HTTP e cota anônima | proposta |

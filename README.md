@@ -57,6 +57,14 @@ Variáveis de ambiente:
 | `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
 | `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
 
+### Modo HTTP (conector remoto, fase 2)
+
+```bash
+mcp-sgs --transporte http --host 127.0.0.1 --porta 8000   # endpoint em /mcp
+```
+
+Valida `Host` e `Origin`, aplica cota anônima por IP e não grava relatos. Configuração e implantação em [docs/implantacao.md](docs/implantacao.md); decisões no ADR 0007. **Ainda não há instância pública.**
+
 ### Transformações
 
 | Nome | Para séries | O que calcula |
@@ -117,4 +125,4 @@ Este projeto não tem vínculo com o Banco Central do Brasil.
 
 ## Documentos
 
-[Contribuição](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)
+[Contribuição](CONTRIBUTING.md) · [Governança](GOVERNANCE.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)
