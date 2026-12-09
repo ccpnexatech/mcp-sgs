@@ -1,6 +1,6 @@
 [project]
 name = "mcp-sgs"
-version = "0.0.0"
+version = "0.1.0"
 description = "Servidor MCP com acesso verificado às séries do SGS do Banco Central."
 readme = "README.md"
 license = "Apache-2.0"
@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [{ name = "Caio César Passos Viana Ponte" }]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Natural Language :: Portuguese (Brazilian)",
