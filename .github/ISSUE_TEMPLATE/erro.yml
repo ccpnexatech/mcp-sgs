@@ -1,0 +1,24 @@
+name: Erro
+description: Algo retornou valor errado, falhou ou se comportou de forma inesperada.
+labels: ["erro"]
+body:
+  - type: input
+    id: codigo
+    attributes:
+      label: Código da série no SGS
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você pediu e o que esperava
+      description: Inclua a ferramenta, as datas e a transformação usadas.
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Valor oficial de referência
+      description: Link para a fonte oficial e data da consulta, se o problema for numérico.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do mcp-sgs

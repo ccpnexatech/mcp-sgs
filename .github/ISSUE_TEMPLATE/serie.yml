@@ -1,0 +1,16 @@
+name: Sugerir série para o catálogo
+description: Peça a inclusão de uma série do SGS no catálogo curado.
+labels: ["catalogo"]
+body:
+  - type: input
+    id: codigo
+    attributes:
+      label: Código da série no SGS
+    validations:
+      required: true
+  - type: textarea
+    id: uso
+    attributes:
+      label: Para que você usa essa série
+    validations:
+      required: true
