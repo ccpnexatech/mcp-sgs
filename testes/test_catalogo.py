@@ -51,6 +51,8 @@ def test_transformacoes_coerentes_com_tipo() -> None:
         ("poupança", 195),
         ("4390", 4390),
         ("IBC-Br", 24363),
+        ("dólar", 1),
+        ("ptax compra", 10813),
     ],
 )
 def test_busca_acha_a_serie_certa_primeiro(termo: str, codigo_esperado: int) -> None:

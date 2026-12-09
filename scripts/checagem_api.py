@@ -4,7 +4,10 @@
 2. Para cada série do catálogo, busca os últimos 2 anos e confere se a série existe
    e se as datas batem com a periodicidade declarada.
 
-Sai com código 1 se algo divergir. Só acessa https://api.bcb.gov.br.
+3. Confere se a API Olinda (Focus, fase 3) responde no formato esperado.
+
+Sai com código 1 se algo divergir. Só acessa https://api.bcb.gov.br e
+https://olinda.bcb.gov.br (ADR 0008).
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import sys
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from mcp_sgs.fontes.focus import FonteFocus
 from mcp_sgs.fontes.sgs import ClienteUrllib, FonteSGS, LimitadorPorMinuto, interpretar
 from mcp_sgs.nucleo.catalogo import Periodicidade, catalogo_padrao
 
@@ -75,10 +79,19 @@ def checar_catalogo(fonte: FonteSGS) -> list[str]:
     return problemas
 
 
+def checar_focus() -> list[str]:
+    hoje = datetime.now(UTC).date()
+    try:
+        r = FonteFocus().anuais("IPCA", hoje.year, hoje - timedelta(days=30), hoje)
+    except Exception as erro:
+        return [f"Focus: erro {erro}"]
+    return [] if r.expectativas else ["Focus: nenhuma expectativa de IPCA nos últimos 30 dias"]
+
+
 def main() -> int:
     cliente = ClienteUrllib()
     fonte = FonteSGS(cliente=cliente, limitador=LimitadorPorMinuto(limite=20))
-    problemas = checar_referencias(cliente) + checar_catalogo(fonte)
+    problemas = checar_referencias(cliente) + checar_catalogo(fonte) + checar_focus()
     print(f"Checagem de {date.today():%d/%m/%Y}: {len(problemas)} problema(s).")
     for p in problemas:
         print(f"- {p}")

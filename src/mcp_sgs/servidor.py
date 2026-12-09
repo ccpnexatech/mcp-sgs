@@ -6,6 +6,7 @@ das ferramentas são revisadas pelo mantenedor (regra de segurança da carta).
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from typing import Annotated
 
@@ -15,6 +16,7 @@ from mcp_types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from mcp_sgs import __version__
+from mcp_sgs.fontes.focus import FonteFocus, IndicadorFocus, RespostaFocus
 from mcp_sgs.fontes.sgs import FonteSGS
 from mcp_sgs.nucleo.cache import CacheEmDisco, FonteComCache
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
@@ -51,7 +53,9 @@ class ResultadoLacuna(BaseModel):
 def criar_servidor(
     fonte: Fonte | None = None,
     lacunas: RegistroLacunas | None = None,
+    focus: FonteFocus | None = None,
 ) -> MCPServer:
+    """Monta o servidor. Focus (fase 3) só entra com ``MCP_SGS_FOCUS=1`` ou ``focus``."""
     servico = ServicoSeries(
         fonte=fonte or FonteComCache(FonteSGS(), CacheEmDisco()),
         catalogo=catalogo_padrao(),
@@ -176,5 +180,30 @@ def criar_servidor(
         return ResultadoLacuna(
             registrado=True, mensagem=f"Relato gravado localmente em {registro.arquivo}."
         )
+
+    if focus is None and os.environ.get("MCP_SGS_FOCUS") == "1":
+        focus = FonteFocus()
+    if focus is not None:
+        fonte_focus = focus
+
+        @servidor.tool(title="Expectativas de mercado (Focus)", annotations=so_leitura)
+        def obter_expectativas_focus(
+            indicador: Annotated[IndicadorFocus, Field(description="Indicador do Focus.")],
+            ano_referencia: Annotated[
+                int, Field(ge=1990, le=2100, description="Ano a que a expectativa se refere.")
+            ],
+            data_inicial: Annotated[
+                date | None, Field(description="Primeira data de coleta. Padrão: 1º de janeiro.")
+            ] = None,
+            data_final: Annotated[
+                date | None, Field(description="Última data de coleta. Padrão: hoje.")
+            ] = None,
+        ) -> RespostaFocus:
+            """Expectativas anuais do boletim Focus (mediana, média, mínimo, máximo e
+            respondentes por data de coleta). É previsão de mercado, não dado oficial."""
+            try:
+                return fonte_focus.anuais(indicador, ano_referencia, data_inicial, data_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
 
     return servidor

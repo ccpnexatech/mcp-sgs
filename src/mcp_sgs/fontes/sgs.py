@@ -61,14 +61,18 @@ class _SemRedirecionamento(urllib.request.HTTPRedirectHandler):
 
 
 class ClienteUrllib:
-    """Cliente HTTP da biblioteca padrão. Não segue redirecionamentos."""
+    """Cliente HTTP da biblioteca padrão. Não segue redirecionamentos.
 
-    def __init__(self) -> None:
+    Só acessa os hosts permitidos (padrão: a API do SGS). Domínio novo exige ADR.
+    """
+
+    def __init__(self, hosts_permitidos: frozenset[str] = frozenset({HOST_PERMITIDO})) -> None:
         self._opener = urllib.request.build_opener(_SemRedirecionamento())
+        self._hosts = hosts_permitidos
 
     def get(self, url: str, timeout: float) -> RespostaHttp:
         partes = urlsplit(url)
-        if partes.scheme != "https" or partes.hostname != HOST_PERMITIDO:
+        if partes.scheme != "https" or partes.hostname not in self._hosts:
             raise ErroFonte(f"Domínio não permitido: {partes.hostname}")
         pedido = urllib.request.Request(  # noqa: S310 (esquema e host verificados acima)
             url,

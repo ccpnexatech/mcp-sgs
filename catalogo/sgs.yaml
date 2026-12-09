@@ -12,7 +12,7 @@
 #   periodicidade    diaria | mensal | trimestral | anual
 #   tipo_valor       taxa (variação % por período) | nivel (nível ou índice) | outro
 #   fonte_primaria   instituição que produz o dado
-#   tema             precos | juros | atividade | trabalho | fiscal | credito | externo
+#   tema             precos | juros | atividade | trabalho | fiscal | credito | externo | cambio
 #   termos           palavras de busca em português
 #   notas            notas metodológicas curtas
 #   equivalentes     transformação -> código da série oficial que já traz o cálculo
@@ -349,4 +349,29 @@ series:
     tema: externo
     termos: [reservas internacionais, reservas, reservas em dólar]
     notas: "Conceito liquidez internacional, posição de fim de mês."
+    revisao: {status: pendente, por: null}
+
+  # ---------------------------------------------------------------- câmbio (fase 3)
+  - codigo: 1
+    nome: "Taxa de câmbio - livre - dólar americano (venda) - diário"
+    unidade: "R$/US$"
+    periodicidade: diaria
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: cambio
+    termos: [dólar, dolar, câmbio, cambio, ptax, ptax venda, cotação do dólar]
+    notas: >-
+      PTAX de venda: média das consultas do BCB aos dealers ao longo do dia, divulgada
+      no fim da tarde. Dias sem negociação não têm valor.
+    revisao: {status: pendente, por: null}
+
+  - codigo: 10813
+    nome: "Taxa de câmbio - livre - dólar americano (compra) - diário"
+    unidade: "R$/US$"
+    periodicidade: diaria
+    tipo_valor: nivel
+    fonte_primaria: BCB
+    tema: cambio
+    termos: [dólar compra, ptax compra]
+    notas: "PTAX de compra. Para conversões contábeis costuma-se usar a de venda (série 1)."
     revisao: {status: pendente, por: null}

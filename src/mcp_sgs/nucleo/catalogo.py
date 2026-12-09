@@ -47,7 +47,9 @@ class Serie(BaseModel):
     periodicidade: Periodicidade
     tipo_valor: TipoValor
     fonte_primaria: str
-    tema: Literal["precos", "juros", "atividade", "trabalho", "fiscal", "credito", "externo"]
+    tema: Literal[
+        "precos", "juros", "atividade", "trabalho", "fiscal", "credito", "externo", "cambio"
+    ]
     termos: tuple[str, ...] = ()
     notas: str = ""
     equivalentes: dict[str, int] = Field(default_factory=dict)

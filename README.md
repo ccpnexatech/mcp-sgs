@@ -56,6 +56,7 @@ Variáveis de ambiente:
 | --- | --- | --- |
 | `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
 | `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
+| `MCP_SGS_FOCUS` | `0` | `1` registra `obter_expectativas_focus` (fase 3, acessa `olinda.bcb.gov.br`) |
 
 ### Modo HTTP (conector remoto, fase 2)
 
