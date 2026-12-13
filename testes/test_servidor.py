@@ -41,8 +41,25 @@ def test_lista_as_ferramentas_da_fase_1(servidor: Any) -> None:
         "comparar_series",
         "resumir_serie",
         "corrigir_valor",
+        "simular_renda_fixa",
+        "taxa_equivalente",
         "reportar_lacuna",
     }
+
+
+def test_taxa_equivalente_pelo_mcp(servidor: Any) -> None:
+    r = chamar(
+        servidor,
+        "taxa_equivalente",
+        {
+            "taxa": 90,
+            "forma": "percentual_cdi",
+            "prazo_dias": 200,
+            "sentido": "isento_para_tributado",
+        },
+    )
+    assert r.structured_content["taxa_equivalente"] == "112.5000"
+    assert any("recomendação" in a for a in r.structured_content["avisos"])
 
 
 def test_corrigir_valor_aceita_numero_e_devolve_centavos(servidor: Any) -> None:

@@ -64,6 +64,8 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 | `comparar_series` | 2 a 5 séries no mesmo período, alinhadas por data (ex.: IPCA x IGP-M x INPC) |
 | `resumir_serie` | Último valor, mínimo, máximo, média, 12 meses, "maior/menor desde" e frase pronta |
 | `corrigir_valor` | Corrige R$ por IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic ou CDI, com a regra de datas |
+| `simular_renda_fixa` | Quanto rendeu de verdade (líquido de IR e IOF) um CDB, LCI/LCA, Tesouro Selic, prefixado, IPCA+ ou poupança, contra poupança e IPCA |
+| `taxa_equivalente` | LCI/LCA a X% do CDI equivale a quanto num CDB, pelo IR do prazo |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
 
 ## Instalação e uso

@@ -35,6 +35,13 @@ from mcp_sgs.nucleo.analises import listar_transformacoes as _listar_transformac
 from mcp_sgs.nucleo.cache import CacheEmDisco, FonteComCache
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
 from mcp_sgs.nucleo.fonte import ErroFonte, Fonte, PeriodoInvalido
+from mcp_sgs.nucleo.investimentos import (
+    Indexador,
+    SimulacaoRendaFixa,
+    TaxaEquivalente,
+)
+from mcp_sgs.nucleo.investimentos import simular_renda_fixa as _simular
+from mcp_sgs.nucleo.investimentos import taxa_equivalente as _equivalente
 from mcp_sgs.nucleo.lacunas import RegistroLacunas, TipoLacuna
 from mcp_sgs.nucleo.servico import MetadadosSerie, RespostaSerie, ServicoSeries
 from mcp_sgs.nucleo.transformacoes import REGISTRO, ErroTransformacao
@@ -46,7 +53,9 @@ Regras para o assistente:
 1. Nunca responda valores de séries econômicas de memória. Busque com obter_serie.
 2. Não faça contas com os valores: peça a transformação pronta (listar_transformacoes
    mostra todas), compare com comparar_series, resuma com resumir_serie e corrija
-   valores com corrigir_valor.
+   valores com corrigir_valor. Para investimentos, use simular_renda_fixa (líquido de
+   IR e IOF, contra poupança e IPCA) e taxa_equivalente (LCI/LCA x CDB); repasse que é
+   cálculo educativo, não recomendação.
 3. Cite a fonte usando o campo como_citar e a data da consulta.
 4. Repasse os avisos da resposta: nível da revisão metodológica, quebras de série no
    período, série revisável pela fonte e série oficial equivalente.
@@ -346,6 +355,106 @@ def criar_servidor(
             exato = Decimal(repr(valor))
             return corrigir(servico, exato, indice, data_inicial, data_final)
         except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Simular renda fixa no histórico", annotations=so_leitura)
+    def simular_renda_fixa(
+        valor: Annotated[
+            float, Field(gt=0, le=1e12, description="Valor aplicado em reais, ex.: 10000.")
+        ],
+        indexador: Annotated[
+            Indexador,
+            Field(
+                description="cdi (CDB, LC, LCI, LCA pós), selic (Tesouro Selic), prefixado, "
+                "ipca (IPCA + juro real) ou poupanca."
+            ),
+        ],
+        data_aplicacao: Annotated[
+            date, Field(description="Data da aplicação (AAAA-MM-DD), a partir de 1994-07-01.")
+        ],
+        data_resgate: Annotated[
+            date | None,
+            Field(description="Data do resgate (AAAA-MM-DD). Padrão e máximo: hoje."),
+        ] = None,
+        taxa: Annotated[
+            float | None,
+            Field(
+                ge=0,
+                le=1000,
+                description="cdi/selic: % do indexador (padrão 100, ex.: 110). prefixado: % "
+                "a.a. ipca: juro real % a.a. somado ao IPCA. poupanca: ignore.",
+            ),
+        ] = None,
+        isento_ir: Annotated[
+            bool,
+            Field(description="true para LCI e LCA de pessoa física (isentas de IR)."),
+        ] = False,
+    ) -> SimulacaoRendaFixa:
+        """Simula quanto uma aplicação de renda fixa rendeu de verdade entre duas datas
+        passadas, com dados oficiais do SGS: valor bruto, IOF, IR pela tabela regressiva,
+        valor líquido, rentabilidade líquida ao ano e real (descontado o IPCA) e a
+        comparação com a poupança no mesmo período.
+
+        Use para "quanto rendeu um CDB de 110% do CDI desde 2024", "LCI de 90% do CDI ou
+        poupança" ou "Tesouro Selic no último ano". É histórico: não projeta o futuro
+        nem recomenda produto. Alíquotas vêm de catalogo/tributacao.yaml, com lei e
+        vigência; a resposta traz a regra de datas usada. Repasse os avisos ao usuário,
+        inclusive o de que não é recomendação. Só leitura, com cache local."""
+        try:
+            return _simular(
+                servico,
+                Decimal(repr(valor)),
+                indexador,
+                data_aplicacao,
+                data_resgate,
+                None if taxa is None else Decimal(repr(taxa)),
+                isento_ir,
+            )
+        except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(
+        title="Taxa equivalente entre isento e tributado",
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    def taxa_equivalente(
+        taxa: Annotated[
+            float,
+            Field(
+                gt=0, le=1000, description="Taxa a converter, ex.: 90 (% do CDI) ou 12 (% a.a.)."
+            ),
+        ],
+        forma: Annotated[
+            Literal["percentual_cdi", "ao_ano"],
+            Field(description="percentual_cdi (ex.: 90% do CDI) ou ao_ano (% a.a. prefixado)."),
+        ],
+        prazo_dias: Annotated[
+            int,
+            Field(gt=0, le=20000, description="Prazo em dias corridos; define a faixa de IR."),
+        ],
+        sentido: Annotated[
+            Literal["isento_para_tributado", "tributado_para_isento"],
+            Field(
+                description="isento_para_tributado: quanto um CDB precisa pagar para empatar "
+                "com a LCI/LCA; tributado_para_isento: o contrário."
+            ),
+        ],
+        dias_uteis: Annotated[
+            int | None,
+            Field(gt=0, description="Só para ao_ano: dias úteis do prazo. Padrão: estimado."),
+        ] = None,
+    ) -> TaxaEquivalente:
+        """Converte a taxa de um título isento de IR (LCI, LCA) na taxa equivalente de um
+        tributado (CDB, LC, Tesouro) para o mesmo prazo, ou o contrário, pela alíquota
+        da tabela regressiva. Ex.: LCI a 90% do CDI em 200 dias equivale a CDB a 112,5%.
+
+        Use antes de comparar ofertas com tributação diferente; não faça a conta de
+        cabeça. Não consulta a API do Banco Central. Considera só o IR (não IOF, FGC,
+        liquidez nem risco do emissor) e não é recomendação de investimento; repasse os
+        avisos, inclusive mudanças de lei pendentes."""
+        try:
+            return _equivalente(Decimal(repr(taxa)), forma, prazo_dias, sentido, dias_uteis)
+        except PeriodoInvalido as erro:
             raise ToolError(str(erro)) from erro
 
     @servidor.tool(
