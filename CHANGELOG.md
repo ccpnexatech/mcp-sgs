@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- Com `MCP_SGS_TESOURO=1`: `obter_tesouro_direto`, taxas e preços de compra e de venda dos títulos do Tesouro Direto por dia, do arquivo oficial do Tesouro Transparente (licença ODbL), com cópia em cache por 12 horas. Domínio novo `www.tesourotransparente.gov.br`. ADR 0016.
 - Com `MCP_SGS_FOCUS=1`: `obter_focus_inflacao_12_meses` (IPCA ou IGP-M esperado para os 12 meses seguintes, série suavizada), `obter_focus_selic_copom` (meta Selic esperada por reunião do Copom e trajetória da última coleta) e `calcular_juro_real_ex_ante` (meta Selic vigente contra o IPCA esperado, por Fisher, com as duas fontes citadas). ADR 0015.
 - Prompts para quem investe: `boletim_do_dia`, `simular_investimento` e `explicar_para_investidor`, com aviso de que não é recomendação de investimento.
 - Caso de uso de educadores financeiros, assessores e investidores pessoa física no guia e no README.

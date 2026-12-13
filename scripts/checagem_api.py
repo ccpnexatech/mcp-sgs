@@ -5,20 +5,23 @@
    e se as datas batem com a periodicidade declarada.
 
 3. Confere se a API Olinda (Focus, fase 3) responde no formato esperado.
+4. Confere se o CSV do Tesouro Direto baixa, tem as colunas e dado recente (ADR 0016).
 
-Sai com código 1 se algo divergir. Só acessa https://api.bcb.gov.br e
-https://olinda.bcb.gov.br (ADR 0008).
+Sai com código 1 se algo divergir. Só acessa https://api.bcb.gov.br,
+https://olinda.bcb.gov.br (ADR 0008) e https://www.tesourotransparente.gov.br (ADR 0016).
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from mcp_sgs.fontes.focus import FonteFocus
 from mcp_sgs.fontes.sgs import ClienteUrllib, FonteSGS, LimitadorPorMinuto, interpretar
+from mcp_sgs.fontes.tesouro import FonteTesouro
 from mcp_sgs.nucleo.catalogo import Periodicidade, catalogo_padrao
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -98,10 +101,25 @@ def checar_focus() -> list[str]:
     return problemas
 
 
+def checar_tesouro() -> list[str]:
+    """ADR 0016: o CSV do Tesouro Transparente baixa, tem as colunas e dado recente."""
+    with tempfile.TemporaryDirectory() as pasta:
+        try:
+            r = FonteTesouro(pasta=Path(pasta)).obter("Tesouro Selic")
+        except Exception as erro:
+            return [f"Tesouro Direto: erro {erro}"]
+    hoje = datetime.now(UTC).date()
+    if r.data_mais_recente is None or (hoje - r.data_mais_recente).days > 10:
+        return [f"Tesouro Direto: Data Base mais recente é {r.data_mais_recente}"]
+    return []
+
+
 def main() -> int:
     cliente = ClienteUrllib()
     fonte = FonteSGS(cliente=cliente, limitador=LimitadorPorMinuto(limite=20))
-    problemas = checar_referencias(cliente) + checar_catalogo(fonte) + checar_focus()
+    problemas = (
+        checar_referencias(cliente) + checar_catalogo(fonte) + checar_focus() + checar_tesouro()
+    )
     print(f"Checagem de {date.today():%d/%m/%Y}: {len(problemas)} problema(s).")
     for p in problemas:
         print(f"- {p}")

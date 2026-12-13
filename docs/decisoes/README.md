@@ -22,3 +22,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0012](0012-revisao-metodologica-em-tres-niveis.md) | Revisão metodológica em três níveis, com ficha por série | proposta |
 | [0013](0013-ferramentas-de-analise-e-correcao.md) | Ferramentas de análise e correção de valores | proposta |
 | [0015](0015-focus-inflacao-12-meses-selic-copom-e-juro-real-ex-ante.md) | Focus: inflação 12 meses, Selic por reunião do Copom e juro real ex-ante | proposta |
+| [0016](0016-tesouro-direto-pelo-tesouro-transparente.md) | Taxas e preços do Tesouro Direto pelo Tesouro Transparente | proposta |
