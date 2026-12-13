@@ -222,8 +222,9 @@ def _checar_periodicidade(serie: Serie, datas: list[date]) -> Checagem:
         ok = all((d.month, d.day) == (1, 1) for d in datas)
         detalhe = f"{len(datas)} datas em 1º de janeiro; declarada anual"
     else:
-        ok = len(datas) >= 100
-        detalhe = f"{len(datas)} datas em 2 anos; declarada diária"
+        recentes = [d for d in datas if d >= max(datas) - timedelta(days=730)]
+        ok = len(recentes) >= 100
+        detalhe = f"{len(recentes)} datas nos 2 anos finais; declarada diária"
     return Checagem(nome="periodicidade", ok=ok, detalhe=detalhe)
 
 
@@ -251,8 +252,8 @@ def verificar_serie(
     """Checagens automáticas de uma série contra a fonte real (usa a rede)."""
     momento = agora()
     hoje = momento.date()
-    anos = 6 if serie.periodicidade == Periodicidade.ANUAL else 2
-    inicio = hoje - timedelta(days=365 * anos)
+    anos = 10  # uma janela da API: distingue série parada de código que não responde
+    inicio = date(hoje.year - anos, hoje.month, 1)
     resultado = fonte.obter(serie.codigo, inicio, hoje)
     obs: list[Observacao] = list(resultado.observacoes)
     datas = [o.data for o in obs]
@@ -359,12 +360,15 @@ def ficha_markdown(serie: Serie, verificacao: Verificacao, hoje: date) -> str:
     linhas.append(f"- Divulgação: {m.divulgacao or 'a levantar'}")
     linhas.append("- Documentação oficial:" + ("" if m.documentacao else " a levantar"))
     linhas += [f"  - {u}" for u in m.documentacao]
-    if not m.quebras_levantadas:
-        linhas.append("- Quebras de série: a levantar")
-    elif not m.quebras:
-        linhas.append("- Quebras de série: nenhuma encontrada no levantamento")
+    if not m.quebras:
+        linhas.append(
+            "- Quebras de série: nenhuma encontrada no levantamento"
+            if m.quebras_levantadas
+            else "- Quebras de série: a levantar"
+        )
     else:
-        linhas.append("- Quebras de série:")
+        situacao = "" if m.quebras_levantadas else " (levantamento ainda incompleto)"
+        linhas.append(f"- Quebras de série{situacao}:")
         linhas += [f"  - {q.data:%m/%Y}: {q.descricao} ({q.fonte})" for q in m.quebras]
     if m.antecessora or m.sucessora:
         linhas.append(

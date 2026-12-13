@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+### Adicionado
+
+- Revisão metodológica em três níveis (`pendente`, `verificada_automaticamente`, `revisada`) com o que foi e o que falta conferir em cada série (ADR 0012).
+- Ficha metodológica no catálogo: documentação oficial, quebras de série, se a fonte revisa valores, divulgação, usos legais e outras fontes, sempre com URL oficial. Preenchida em parte para 23 das 29 séries; nenhuma marcada como revisada.
+- Avisos de quebra de série quando o período pedido atravessa a data, e de série revisável (o SGS não guarda safras).
+- Fichas de revisão e painel gerados em `docs/revisao/`, guia de revisão e modelo de issue.
+- Workflow "Verificação do catálogo" contra a API real, que empurra o resultado para a branch `automacao/verificacao-catalogo`.
+
+### Alterado
+
+- A citação nomeia o produtor do dado quando não é o BCB (ex.: "IBGE, via Banco Central do Brasil, SGS").
+- `descrever_serie` devolve `metodologia` e `revisao`; `revisao_metodologica` ganha o valor `verificada_automaticamente`.
+- Nota da PTAX (séries 1 e 10813): quatro consultas entre 10h e 13h10 e divulgação no início da tarde, conforme a Circular 3.506.
+
 ## [0.1.1] - 2026-12-13
 
 Release no GitHub, ainda sem publicação no PyPI. A revisão metodológica do catálogo e a bateria de perguntas, que são o portão da fase 1, continuam pendentes.

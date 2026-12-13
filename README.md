@@ -67,6 +67,10 @@ mcp-sgs --transporte http --host 127.0.0.1 --porta 8000   # endpoint em /mcp
 
 Valida `Host` e `Origin`, aplica cota anônima por IP e não grava relatos. Configuração e implantação em [docs/implantacao.md](docs/implantacao.md); decisões no ADR 0007. **Ainda não há instância pública.**
 
+### Revisão metodológica
+
+Cada série tem uma ficha metodológica (documentação oficial, quebras de série, se a fonte revisa valores, divulgação, usos legais) e um nível de revisão visível em toda resposta: `pendente`, `verificada_automaticamente` (checagens em código contra a API real) ou `revisada` (assinada por um economista). Quando o período pedido atravessa uma quebra de série, a resposta avisa. Situação de cada série e como revisar: [docs/revisao/](docs/revisao/README.md).
+
 ### Transformações
 
 | Nome | Para séries | O que calcula |

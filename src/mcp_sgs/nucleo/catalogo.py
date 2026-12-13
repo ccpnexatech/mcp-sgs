@@ -98,12 +98,6 @@ class Metodologia(BaseModel):
     def _documentacao_https(cls, valor: tuple[str, ...]) -> tuple[str, ...]:
         return tuple(_url_oficial(u) for u in valor)
 
-    @model_validator(mode="after")
-    def _quebras_exigem_levantamento(self) -> Metodologia:
-        if self.quebras and not self.quebras_levantadas:
-            raise ValueError("Há quebras registradas: marque quebras_levantadas: true.")
-        return self
-
     def lacunas(self) -> list[str]:
         """O que falta na ficha para ela estar completa (antes da revisão humana)."""
         faltam = []
@@ -112,7 +106,7 @@ class Metodologia(BaseModel):
         if self.revisavel is None:
             faltam.append("se os valores publicados podem ser revisados")
         if not self.quebras_levantadas:
-            faltam.append("levantamento de quebras de série")
+            faltam.append("levantamento completo de quebras de série")
         if not self.divulgacao:
             faltam.append("calendário ou defasagem de divulgação")
         return faltam
