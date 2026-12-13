@@ -109,7 +109,7 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 
 **Com o Focus ligado** (`MCP_SGS_FOCUS=1`): `obter_focus_selic_copom` mostra o que o mercado espera para a próxima reunião, `obter_focus_inflacao_12_meses` a inflação esperada e `calcular_juro_real_ex_ante` o juro real esperado (aproximação, avisada na resposta). São expectativas de mercado, não dado oficial.
 
-**Ainda falta:** taxas do Tesouro Direto (IPCA+ e prefixado de mercado), em construção.
+**Com o Tesouro Direto ligado** (`MCP_SGS_TESOURO=1`): `obter_tesouro_direto(titulo="Tesouro IPCA+")` traz a taxa e o preço de compra e venda de cada vencimento, do dado da manhã publicado no dia útil seguinte. Títulos: Tesouro Selic, Prefixado, Prefixado com Juros Semestrais, IPCA+, IPCA+ com Juros Semestrais, IGPM+ com Juros Semestrais, Renda+ e Educa+.
 
 ## Bancos: crédito, tesouraria e risco
 
