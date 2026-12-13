@@ -43,6 +43,9 @@ def test_lista_as_ferramentas_da_fase_1(servidor: Any) -> None:
         "corrigir_valor",
         "simular_renda_fixa",
         "taxa_equivalente",
+        "painel_mercado",
+        "historico_copom",
+        "proximos_eventos",
         "reportar_lacuna",
     }
 
@@ -150,3 +153,9 @@ def test_sidra_so_aparece_quando_ligado(tmp_path: Path) -> None:
         fonte=FonteFalsa({}), lacunas=RegistroLacunas(pasta=tmp_path), sidra=FonteSidra()
     )
     assert "obter_tabela_sidra" in anyio.run(_nomes, ligado)
+
+
+def test_proximos_eventos_pelo_mcp(servidor: Any) -> None:
+    r = chamar(servidor, "proximos_eventos", {"tipo": "copom", "limite": 1})
+    assert len(r.structured_content["eventos"]) <= 1
+    assert r.structured_content["agenda_vai_ate"] >= "2027-12-08"

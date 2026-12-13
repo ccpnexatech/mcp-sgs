@@ -22,3 +22,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0012](0012-revisao-metodologica-em-tres-niveis.md) | Revisão metodológica em três níveis, com ficha por série | proposta |
 | [0013](0013-ferramentas-de-analise-e-correcao.md) | Ferramentas de análise e correção de valores | proposta |
 | [0014](0014-tributacao-como-dado-e-simulador.md) | Tributação da renda fixa como dado e simulador histórico | proposta |
+| [0017](0017-copom-agenda-curada-e-painel.md) | Histórico do Copom, agenda curada e painel de mercado | proposta |

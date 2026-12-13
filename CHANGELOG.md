@@ -6,6 +6,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- `painel_mercado` (meta Selic, Selic efetiva, CDI, IPCA, juro real e dólar numa chamada, cada um com data), `historico_copom` (altas, cortes e manutenções derivadas da série 432, ciclo atual) e `proximos_eventos` (agenda curada do Copom 2026 e 2027 em `catalogo/agenda.yaml`, com fonte por data). ADR 0017.
+
 - Poupança completa: TR por período (série 226) no catálogo, regra da poupança nova em código (0,5% a.m. + TR com meta Selic acima de 8,5%; senão 70% da meta mensalizada + TR) conferida contra a série oficial 195, e `poupanca` em `corrigir_valor`.
 
 - `simular_renda_fixa`: quanto rendeu de verdade um CDB/LC/LCI/LCA (% do CDI), Tesouro Selic, prefixado, IPCA+ ou poupança entre duas datas passadas, com IOF, IR regressivo, rentabilidade líquida ao ano e real, e comparação com a poupança. `taxa_equivalente`: LCI/LCA x CDB pelo IR do prazo. Regras tributárias como dado em `catalogo/tributacao.yaml`, com lei e vigência (ADR 0014).

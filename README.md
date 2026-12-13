@@ -63,9 +63,12 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 | `listar_transformacoes` | Todos os cálculos prontos, com fórmula e quando usar (ou só os que uma série aceita) |
 | `comparar_series` | 2 a 5 séries no mesmo período, alinhadas por data (ex.: IPCA x IGP-M x INPC) |
 | `resumir_serie` | Último valor, mínimo, máximo, média, 12 meses, "maior/menor desde" e frase pronta |
-| `corrigir_valor` | Corrige R$ por IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic ou CDI, com a regra de datas |
+| `corrigir_valor` | Corrige R$ por IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic, CDI ou poupança, com a regra de datas |
 | `simular_renda_fixa` | Quanto rendeu de verdade (líquido de IR e IOF) um CDB, LCI/LCA, Tesouro Selic, prefixado, IPCA+ ou poupança, contra poupança e IPCA |
 | `taxa_equivalente` | LCI/LCA a X% do CDI equivale a quanto num CDB, pelo IR do prazo |
+| `painel_mercado` | Meta Selic, CDI, IPCA, juro real e dólar numa chamada, cada um com a própria data |
+| `historico_copom` | Altas, cortes e manutenções do Copom, meta atual e ciclo, da série 432 |
+| `proximos_eventos` | Próximas reuniões do Copom (agenda curada com fonte), sem chute |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
 
 ## Instalação e uso
