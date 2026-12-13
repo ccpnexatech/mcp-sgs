@@ -4,16 +4,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
-### Alterado
+## [0.1.0] - 2026-12-13
 
-- Descrições de `descrever_serie` e `obter_serie` dizem quando usar cada ferramenta e como se comportam (cache, janelas de 10 anos, séries fora do catálogo).
-
-### Adicionado
-
-- Etapa de CI que roda o `tdqs lint` (Tool Definition Quality Score) sobre todas as ferramentas e falha em qualquer aviso; descrições dos parâmetros `limite` e `codigo_serie`.
-- `glama.json` registrando o mantenedor da listagem no Glama.
-
-## [0.1.0] - não publicada
+Release no GitHub, ainda sem publicação no PyPI. A revisão metodológica do catálogo e a bateria de perguntas, que são o portão da fase 1, continuam pendentes.
 
 ### Adicionado
 
@@ -21,3 +14,5 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 - Fase 2: transporte Streamable HTTP com validação de Host e Origin, cota anônima por IP, Dockerfile e guia de implantação; governança.
 - Fase 3 (desligada por padrão): expectativas Focus via Olinda; PTAX no catálogo.
 - Fase 4 (desligada por padrão): tabelas do SIDRA.
+- Etapa de CI que roda o `tdqs lint` (Tool Definition Quality Score) sobre todas as ferramentas e falha em qualquer aviso; descrições dos parâmetros `limite` e `codigo_serie`.
+- `glama.json` registrando o mantenedor da listagem no Glama.
