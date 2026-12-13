@@ -66,9 +66,16 @@ class ClienteUrllib:
     Só acessa os hosts permitidos (padrão: a API do SGS). Domínio novo exige ADR.
     """
 
-    def __init__(self, hosts_permitidos: frozenset[str] = frozenset({HOST_PERMITIDO})) -> None:
+    def __init__(
+        self,
+        hosts_permitidos: frozenset[str] = frozenset({HOST_PERMITIDO}),
+        tamanho_maximo: int = TAMANHO_MAXIMO_RESPOSTA,
+        aceita: str = "application/json",
+    ) -> None:
         self._opener = urllib.request.build_opener(_SemRedirecionamento())
         self._hosts = hosts_permitidos
+        self._tamanho_maximo = tamanho_maximo
+        self._aceita = aceita
 
     def get(self, url: str, timeout: float) -> RespostaHttp:
         partes = urlsplit(url)
@@ -76,11 +83,11 @@ class ClienteUrllib:
             raise ErroFonte(f"Domínio não permitido: {partes.hostname}")
         pedido = urllib.request.Request(  # noqa: S310 (esquema e host verificados acima)
             url,
-            headers={"Accept": "application/json", "User-Agent": f"mcp-sgs/{__version__}"},
+            headers={"Accept": self._aceita, "User-Agent": f"mcp-sgs/{__version__}"},
         )
         try:
             with self._opener.open(pedido, timeout=timeout) as resposta:
-                corpo = resposta.read(TAMANHO_MAXIMO_RESPOSTA + 1)
+                corpo = resposta.read(self._tamanho_maximo + 1)
                 return RespostaHttp(status=resposta.status, corpo=corpo)
         except urllib.error.HTTPError as erro:
             return RespostaHttp(status=erro.code, corpo=erro.read(64 * 1024))
