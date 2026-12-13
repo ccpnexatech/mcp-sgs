@@ -40,14 +40,14 @@ jobs:
       - name: Pytest (sem rede)
         run: uv run pytest
       # Checagem determinística das descrições das ferramentas (TDQS lint): sem
-      # modelo, sem chave e sem rede. Liga as fases 3 e 4 para cobrir todas as
+      # modelo, sem chave e sem rede. Liga as fases 3 e 4 e o Tesouro para cobrir todas as
       # ferramentas. Falha em qualquer aviso ou erro.
       - name: Descrições das ferramentas (TDQS lint)
         # shell: bash explícito liga o pipefail; sem ele o tee esconderia a falha.
         shell: bash
         run: >-
           uv run tdqs lint --fail-on warning --format markdown
-          --command "env MCP_SGS_FOCUS=1 MCP_SGS_SIDRA=1 uv run --locked mcp-sgs"
+          --command "env MCP_SGS_FOCUS=1 MCP_SGS_SIDRA=1 MCP_SGS_TESOURO=1 uv run --locked mcp-sgs"
           | tee -a "$GITHUB_STEP_SUMMARY"
 
   imagem:

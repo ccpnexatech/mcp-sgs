@@ -27,6 +27,7 @@ from mcp_sgs.fontes.focus import (
 )
 from mcp_sgs.fontes.sgs import FonteSGS
 from mcp_sgs.fontes.sidra import FonteSidra, RespostaSidra
+from mcp_sgs.fontes.tesouro import FonteTesouro, RespostaTesouro, TituloTesouro
 from mcp_sgs.nucleo.analises import (
     MAX_SERIES_COMPARADAS,
     IndiceCorrecao,
@@ -103,9 +104,11 @@ def criar_servidor(
     lacunas: RegistroLacunas | None = None,
     focus: FonteFocus | None = None,
     sidra: FonteSidra | None = None,
+    tesouro: FonteTesouro | None = None,
 ) -> MCPServer:
-    """Monta o servidor. Focus (fase 3) e SIDRA (fase 4) só entram com
-    ``MCP_SGS_FOCUS=1`` / ``MCP_SGS_SIDRA=1`` ou passando a fonte."""
+    """Monta o servidor. Focus (fase 3), SIDRA (fase 4) e Tesouro Direto (ADR 0016) só
+    entram com ``MCP_SGS_FOCUS=1`` / ``MCP_SGS_SIDRA=1`` / ``MCP_SGS_TESOURO=1`` ou
+    passando a fonte."""
     servico = ServicoSeries(
         fonte=fonte or FonteComCache(FonteSGS(), CacheEmDisco()),
         catalogo=catalogo_padrao(),
@@ -689,6 +692,38 @@ def criar_servidor(
             proveniência. Fora do catálogo curado: confira a unidade na resposta."""
             try:
                 return fonte_sidra.obter(tabela, variavel, periodo_inicial, periodo_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
+
+    if tesouro is None and os.environ.get("MCP_SGS_TESOURO") == "1":
+        tesouro = FonteTesouro()
+    if tesouro is not None:
+        fonte_tesouro = tesouro
+
+        @servidor.tool(title="Taxas e preços do Tesouro Direto", annotations=so_leitura)
+        def obter_tesouro_direto(
+            titulo: Annotated[
+                TituloTesouro, Field(description="Título, ex.: 'Tesouro IPCA+', 'Tesouro Selic'.")
+            ],
+            vencimento: Annotated[
+                date | None,
+                Field(description="Data de vencimento do título. Padrão: todos os vencimentos."),
+            ] = None,
+            data_inicial: Annotated[
+                date | None,
+                Field(description="Primeira Data Base. Sem datas: só a mais recente."),
+            ] = None,
+            data_final: Annotated[
+                date | None, Field(description="Última Data Base. Sem datas: só a mais recente.")
+            ] = None,
+        ) -> RespostaTesouro:
+            """Taxas (% a.a.) e preços unitários (R$) de compra e de venda dos títulos do
+            Tesouro Direto por dia, do arquivo oficial do Tesouro Transparente, com fonte
+            citada. Sem datas, devolve a cotação mais recente de cada vencimento. Use para
+            "quanto paga o IPCA+ 2035" ou a taxa de um prefixado numa data. Não é a cotação
+            em tempo real nem recomendação; Selic e IPCA vêm de obter_serie."""
+            try:
+                return fonte_tesouro.obter(titulo, vencimento, data_inicial, data_final)
             except (ErroFonte, PeriodoInvalido) as erro:
                 raise ToolError(str(erro)) from erro
 
