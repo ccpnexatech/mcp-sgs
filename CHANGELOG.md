@@ -6,18 +6,23 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
-<<<<<<< HEAD
 - Ferramentas `listar_transformacoes`, `comparar_series` (2 a 5 séries alinhadas por data), `resumir_serie` (último valor, mínimo, máximo, média, mediana, 12 meses, "maior/menor desde", frescor do dado e frase pronta) e `corrigir_valor` (IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic e CDI, com a regra de datas na resposta). ADR 0013.
 - Transformações `media_movel_3_meses`, `media_movel_12_meses`, `anualizar`, `media_mensal`, `fim_de_mes`, `acumulado_mensal`, `juro_real` e `juro_real_12_meses` (Fisher, nunca subtração), todas com fórmula e "quando usar".
 - Séries oficiais equivalentes no catálogo: Selic diária (11) acumulada no mês = 4390 e anualizada = 1178; CDI diário (12) acumulado no mês = 4391.
-=======
 - Seis prompts MCP prontos por público: `checar_afirmacao`, `corrigir_valor_por_indice`, `panorama_conjuntura`, `preparar_dados_pesquisa`, `explicar_indicador` e `acompanhar_credito` (ADR 0011).
 - Guia de casos de uso por público em `docs/casos-de-uso.md`: pergunta real, ferramenta, por que usar e exemplo de resposta citada.
+- Revisão metodológica em três níveis (`pendente`, `verificada_automaticamente`, `revisada`) com o que foi e o que falta conferir em cada série (ADR 0012).
+- Ficha metodológica no catálogo: documentação oficial, quebras de série, se a fonte revisa valores, divulgação, usos legais e outras fontes, sempre com URL oficial. Preenchida em parte para 23 das 29 séries; nenhuma marcada como revisada.
+- Avisos de quebra de série quando o período pedido atravessa a data, e de série revisável (o SGS não guarda safras).
+- Fichas de revisão e painel gerados em `docs/revisao/`, guia de revisão e modelo de issue.
+- Workflow "Verificação do catálogo" contra a API real, que empurra o resultado para a branch `automacao/verificacao-catalogo`.
 
 ### Alterado
 
 - README começa pelos casos de uso e pelos públicos atendidos.
->>>>>>> origin/main
+- A citação nomeia o produtor do dado quando não é o BCB (ex.: "IBGE, via Banco Central do Brasil, SGS").
+- `descrever_serie` devolve `metodologia` e `revisao`; `revisao_metodologica` ganha o valor `verificada_automaticamente`.
+- Nota da PTAX (séries 1 e 10813): quatro consultas entre 10h e 13h10 e divulgação no início da tarde, conforme a Circular 3.506.
 
 ## [0.1.1] - 2026-12-13
 

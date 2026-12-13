@@ -1,0 +1,42 @@
+name: Revisão metodológica de série
+description: Aponte um erro ou complete a ficha metodológica de uma série do catálogo.
+labels: ["catalogo", "revisao-metodologica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir, veja a ficha da série em `docs/revisao/fichas/<codigo>.md` e o guia em `docs/revisao/README.md`.
+        Toda correção precisa de uma fonte oficial (nota metodológica, norma, página do produtor do dado).
+  - type: input
+    id: codigo
+    attributes:
+      label: Código da série no SGS
+    validations:
+      required: true
+  - type: dropdown
+    id: campo
+    attributes:
+      label: O que está errado ou faltando
+      options:
+        - Nome ou unidade
+        - Periodicidade
+        - Notas metodológicas
+        - Quebra de série
+        - Revisão dos valores pela fonte
+        - Divulgação
+        - Uso legal ou contratual
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: correcao
+    attributes:
+      label: Correção proposta
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Fonte oficial (URL https)
+    validations:
+      required: true

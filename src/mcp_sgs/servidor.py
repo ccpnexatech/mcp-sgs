@@ -48,7 +48,8 @@ Regras para o assistente:
    mostra todas), compare com comparar_series, resuma com resumir_serie e corrija
    valores com corrigir_valor.
 3. Cite a fonte usando o campo como_citar e a data da consulta.
-4. Leia e repasse os avisos da resposta (revisão pendente, série oficial equivalente).
+4. Repasse os avisos da resposta: nível da revisão metodológica, quebras de série no
+   período, série revisável pela fonte e série oficial equivalente.
 5. Se faltar série ou transformação, use reportar_lacuna (só grava se o usuário ativou).
 6. Há prompts prontos por público (checar_afirmacao, corrigir_valor_por_indice,
    panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito).
@@ -128,7 +129,10 @@ def criar_servidor(
         codigo: Annotated[int, Field(gt=0, description="Código da série no SGS.")],
     ) -> MetadadosSerie:
         """Devolve os metadados curados de uma série do catálogo: nome, unidade,
-        periodicidade, notas metodológicas, status da revisão e transformações permitidas.
+        periodicidade, notas, transformações permitidas, ficha metodológica (documentação
+        oficial, quebras de série, se a fonte revisa valores, divulgação, usos legais) e
+        nível da revisão (pendente, verificada_automaticamente ou revisada por humano,
+        com o que falta conferir).
 
         Use antes de obter_serie quando precisar saber a unidade ou quais transformações
         a série aceita. Não consulta a API do Banco Central nem devolve valores; para
@@ -173,7 +177,7 @@ def criar_servidor(
         decimal exato. Só leitura: consulta api.bcb.gov.br, divide períodos longos em
         janelas de 10 anos e guarda o resultado em cache local por 12 horas. Séries
         fora do catálogo são aceitas, sem transformação e com aviso. Repasse ao usuário
-        os avisos da resposta (revisão pendente, série oficial equivalente)."""
+        os avisos da resposta (nível da revisão, quebras de série, série oficial equivalente)."""
         try:
             return servico.obter(
                 codigo, data_inicial, data_final, transformacao, data_base, serie_deflatora

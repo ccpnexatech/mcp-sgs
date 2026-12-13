@@ -1,0 +1,47 @@
+name: Verificação do catálogo
+
+# Checagens automáticas de cada série do catálogo contra a API real do SGS
+# (ADR 0012). Grava catalogo/verificacao.json e as fichas em docs/revisao/ e
+# empurra o resultado para a branch automacao/verificacao-catalogo. Nada vai para
+# a main sem PR: o mantenedor abre o PR a partir dessa branch e revisa o diff.
+# Não roda em pull_request: o token com escrita nunca chega a código de fork.
+
+on:
+  schedule:
+    - cron: "41 9 3 * *" # dia 3 de cada mês, 06:41 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verificacao-catalogo
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: Checagens automáticas contra a API do SGS
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências (lockfile com hashes)
+        run: uv sync --locked
+      - name: Verificar (só api.bcb.gov.br)
+        run: uv run python scripts/verificar_catalogo.py
+      - name: Empurrar resultado para automacao/verificacao-catalogo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B automacao/verificacao-catalogo
+          git add catalogo/verificacao.json docs/revisao
+          if git diff --cached --quiet; then
+            echo "Nada mudou desde a última verificação." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "chore(catalogo): verificação automática de $(date -u +%Y-%m-%d)"
+          git push --force origin automacao/verificacao-catalogo
+          echo "Resultado em automacao/verificacao-catalogo: abra um PR para a main." >> "$GITHUB_STEP_SUMMARY"

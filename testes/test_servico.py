@@ -27,7 +27,7 @@ def test_obter_sem_transformacao_com_proveniencia() -> None:
     assert r.unidade == "% a.m."
     assert r.proveniencia[0].codigo == 433
     assert "série 433" in r.como_citar and "09/12/2026" in r.como_citar
-    assert any("revisão metodológica" in a for a in r.avisos)
+    assert any("revisão metodológica pendente" in a.lower() for a in r.avisos)
 
 
 def test_acumulado_12_meses_busca_historico_extra() -> None:

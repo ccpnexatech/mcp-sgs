@@ -16,7 +16,19 @@
 #   termos           palavras de busca em português
 #   notas            notas metodológicas curtas
 #   equivalentes     transformação -> código da série oficial que já traz o cálculo
-#   revisao          status (pendente | revisada) e por (nome do revisor)
+#   metodologia      ficha metodológica (opcional; campo ausente = ainda não levantado):
+#     documentacao       URLs oficiais (nota metodológica, norma, página do produtor)
+#     revisavel          true se a fonte revisa valores já publicados
+#     sobre_revisoes     como e quando revisa; mudanças de base
+#     quebras            [{data, descricao, fonte}] mudanças que afetam a comparação no tempo
+#     quebras_levantadas true só depois de um levantamento completo das quebras
+#     divulgacao         calendário ou defasagem típica de divulgação
+#     antecessora/sucessora  código SGS da série anterior ou seguinte
+#     usos_legais        [{descricao, fonte}] usos em lei, norma ou contrato
+#     outras_fontes      mesmo dado em outra fonte (ex.: tabela do SIDRA)
+#   revisao          status (pendente | revisada), por (nome do revisor) e em (AAAA-MM-DD).
+#                    Só um revisor humano muda para revisada, num PR, depois de conferir
+#                    a ficha em docs/revisao/fichas/<codigo>.md.
 
 versao: 1
 
@@ -35,6 +47,22 @@ series:
       Mede famílias com renda de 1 a 40 salários mínimos.
     equivalentes:
       acumulado_12_meses: 13522
+    metodologia:
+      documentacao:
+        - "https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html"
+        - "https://ftp.ibge.gov.br/Precos_Indices_de_Precos_ao_Consumidor/Sistema_de_Indices_de_Precos_ao_Consumidor/Notas_Tecnicas/snipc_nota_tecnica_2020_01.pdf"
+      revisavel: false
+      sobre_revisoes: "O IBGE não revisa a variação mensal já publicada; mudanças de pesos valem dali em diante."
+      quebras:
+        - data: 2020-01-01
+          descricao: "IBGE passou a usar a estrutura de pesos da POF 2017-2018."
+          fonte: "https://www.ibge.gov.br/novo-portal-destaques/26583-janeiro-de-2020-ipca-e-inpc-terao-estruturas-de-pesos-atualizadas-2.html"
+      divulgacao: "Mensal, no início do mês seguinte ao de referência (calendário do IBGE)."
+      usos_legais:
+        - descricao: "Índice supletivo de correção monetária quando o contrato ou a lei não fixa outro (art. 389 do Código Civil, redação da Lei 14.905/2024)."
+          fonte: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/Lei/L14905.htm"
+      outras_fontes:
+        - "IBGE/SIDRA, tabela 1737, variável 63"
     revisao: {status: pendente, por: null}
 
   - codigo: 13522
@@ -48,6 +76,16 @@ series:
     notas: >-
       Calculado pelo IBGE a partir dos números-índice. Pode diferir em até 0,01 p.p.
       do acumulado feito com as variações mensais já arredondadas (série 433).
+    metodologia:
+      documentacao:
+        - "https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9256-indice-nacional-de-precos-ao-consumidor-amplo.html"
+      revisavel: false
+      sobre_revisoes: "O IBGE não revisa a variação mensal já publicada; mudanças de pesos valem dali em diante."
+      quebras:
+        - data: 2020-01-01
+          descricao: "IBGE passou a usar a estrutura de pesos da POF 2017-2018."
+          fonte: "https://www.ibge.gov.br/novo-portal-destaques/26583-janeiro-de-2020-ipca-e-inpc-terao-estruturas-de-pesos-atualizadas-2.html"
+      divulgacao: "Mensal, junto com o IPCA do mês."
     revisao: {status: pendente, por: null}
 
   - codigo: 7478
@@ -61,6 +99,11 @@ series:
     notas: >-
       Prévia do IPCA: coleta aproximadamente do dia 16 do mês anterior ao dia 15 do mês
       de referência.
+    metodologia:
+      documentacao:
+        - "https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9260-indice-nacional-de-precos-ao-consumidor-amplo-15.html"
+      revisavel: false
+      divulgacao: "Mensal, perto do fim do próprio mês de referência."
     revisao: {status: pendente, por: null}
 
   - codigo: 4449
@@ -74,6 +117,9 @@ series:
     notas: >-
       Itens cujos preços dependem de contrato ou de órgão público (energia,
       combustíveis, planos de saúde, transporte público, entre outros).
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/conteudo/relatorioinflacao/EstudosEspeciais/EE069_Atualizacoes_da_estrutura_de_ponderacao_do_IPCA_e_repercussao_nas_suas_classificacoes.pdf"
     revisao: {status: pendente, por: null}
 
   - codigo: 4466
@@ -87,6 +133,9 @@ series:
     notas: >-
       Medida de núcleo calculada pelo BCB; exclui variações extremas e suaviza itens
       com reajustes concentrados.
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/conteudo/relatorioinflacao/EstudosEspeciais/EE069_Atualizacoes_da_estrutura_de_ponderacao_do_IPCA_e_repercussao_nas_suas_classificacoes.pdf"
     revisao: {status: pendente, por: null}
 
   - codigo: 188
@@ -98,6 +147,17 @@ series:
     tema: precos
     termos: [inpc, reajuste salarial, salário mínimo, inflação baixa renda]
     notas: "Famílias com renda de 1 a 5 salários mínimos. Usado em reajustes de salário."
+    metodologia:
+      documentacao:
+        - "https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9258-indice-nacional-de-precos-ao-consumidor.html"
+        - "https://www.ibge.gov.br/novo-portal-destaques/26583-janeiro-de-2020-ipca-e-inpc-terao-estruturas-de-pesos-atualizadas-2.html"
+      revisavel: false
+      sobre_revisoes: "O IBGE não revisa a variação mensal já publicada; mudanças de pesos valem dali em diante."
+      quebras:
+        - data: 2020-01-01
+          descricao: "IBGE passou a usar a estrutura de pesos da POF 2017-2018."
+          fonte: "https://www.ibge.gov.br/novo-portal-destaques/26583-janeiro-de-2020-ipca-e-inpc-terao-estruturas-de-pesos-atualizadas-2.html"
+      divulgacao: "Mensal, junto com o IPCA."
     revisao: {status: pendente, por: null}
 
   - codigo: 189
@@ -111,6 +171,8 @@ series:
     notas: >-
       Média ponderada de IPA (60%), IPC (30%) e INCC (10%). Coleta do dia 21 do mês
       anterior ao dia 20 do mês de referência. Usado em contratos de aluguel.
+    metodologia:
+      divulgacao: "Mensal, no fim do mês de referência (FGV)."
     revisao: {status: pendente, por: null}
 
   - codigo: 190
@@ -122,6 +184,8 @@ series:
     tema: precos
     termos: [igp-di, igpdi, índice geral de preços]
     notas: "Mesma composição do IGP-M, com coleta do dia 1 ao último dia do mês."
+    metodologia:
+      divulgacao: "Mensal, no início do mês seguinte (FGV)."
     revisao: {status: pendente, por: null}
 
   # ----------------------------------------------------------------- juros
@@ -136,6 +200,10 @@ series:
     notas: >-
       Valor vigente em cada dia. Muda só nas reuniões do Copom (ou extraordinárias).
       Para a taxa efetivamente praticada, ver séries 11, 1178 e 4390.
+    metodologia:
+      revisavel: false
+      sobre_revisoes: "Decisão de política monetária; o valor vigente em cada dia não muda depois."
+      divulgacao: "Ao fim de cada reunião do Copom (oito reuniões ordinárias por ano)."
     revisao: {status: pendente, por: null}
 
   - codigo: 11
@@ -150,6 +218,8 @@ series:
     equivalentes:
       acumulado_mensal: 4390
       anualizar: 1178
+    metodologia:
+      revisavel: false
     revisao: {status: pendente, por: null}
 
   - codigo: 1178
@@ -161,6 +231,8 @@ series:
     tema: juros
     termos: [selic anualizada, selic efetiva anual, selic over anual]
     notas: "Taxa Selic diária expressa em termos anuais (252 dias úteis)."
+    metodologia:
+      revisavel: false
     revisao: {status: pendente, por: null}
 
   - codigo: 4390
@@ -174,6 +246,13 @@ series:
     notas: >-
       O mês corrente aparece com valor parcial (acumulado até a data). Usada para
       correção de tributos federais pagos em atraso.
+    metodologia:
+      revisavel: false
+      usos_legais:
+        - descricao: "Juros de mora de tributos federais pagos em atraso: Selic acumulada mensalmente (Lei 9.430/1996, art. 61, § 3º)."
+          fonte: "https://www2.camara.leg.br/legin/fed/lei/1996/lei-9430-27-dezembro-1996-367738-normaatualizada-pl.html"
+        - descricao: "Taxa legal de juros = Selic menos IPCA, quando não houver taxa convencionada (art. 406 do Código Civil, redação da Lei 14.905/2024)."
+          fonte: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/Lei/L14905.htm"
     revisao: {status: pendente, por: null}
 
   - codigo: 4189
@@ -185,6 +264,8 @@ series:
     tema: juros
     termos: [selic média mensal anualizada]
     notas: "Selic acumulada no mês expressa em termos anuais (252 dias úteis)."
+    metodologia:
+      revisavel: false
     revisao: {status: pendente, por: null}
 
   - codigo: 12
@@ -222,6 +303,12 @@ series:
     notas: >-
       Cada data é um dia de aniversário; o valor vale até a data final informada
       (data_fim). Regra nova: 70% da Selic + TR quando a meta Selic for de até 8,5% a.a.
+    metodologia:
+      revisavel: false
+      divulgacao: "Diária, por data de aniversário."
+      usos_legais:
+        - descricao: "Regra de remuneração dos depósitos feitos a partir de 04/05/2012 (Lei 12.703/2012)."
+          fonte: "https://planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm"
     revisao: {status: pendente, por: null}
 
   - codigo: 20714
@@ -233,6 +320,9 @@ series:
     tema: credito
     termos: [juros do crédito, taxa média de juros, custo do crédito, juros bancários]
     notas: "Média das concessões de pessoas físicas e jurídicas, recursos livres e direcionados."
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/ftp/infecon/notaempr.pdf"
     revisao: {status: pendente, por: null}
 
   # --------------------------------------------------------------- crédito
@@ -245,6 +335,9 @@ series:
     tema: credito
     termos: [crédito, saldo de crédito, carteira de crédito, estoque de crédito]
     notas: "Valores nominais em fim de período, pessoas físicas e jurídicas."
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/ftp/infecon/notaempr.pdf"
     revisao: {status: pendente, por: null}
 
   - codigo: 21082
@@ -256,6 +349,9 @@ series:
     tema: credito
     termos: [inadimplência, calote, atraso, crédito em atraso]
     notas: "Percentual da carteira com atraso acima de 90 dias."
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/ftp/infecon/notaempr.pdf"
     revisao: {status: pendente, por: null}
 
   # ------------------------------------------------------------- atividade
@@ -268,6 +364,11 @@ series:
     tema: atividade
     termos: [ibc-br, ibcbr, atividade econômica, prévia do pib, pib mensal]
     notas: "Sem ajuste sazonal. Compare com o mesmo mês do ano anterior (variacao_12_meses)."
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/content/ri/relatorioinflacao/202506/rpm202506b1p.pdf"
+      revisavel: true
+      sobre_revisoes: "Desde abril de 2025 os números-índice estão na base 2022=100 (antes 2002=100). A troca não altera as variações, mas níveis guardados antes disso não são comparáveis com os atuais."
     revisao: {status: pendente, por: null}
 
   - codigo: 24364
@@ -281,6 +382,11 @@ series:
     notas: >-
       Com ajuste sazonal: adequado para variação contra o mês anterior. A série inteira
       pode ser revista a cada divulgação por causa do ajuste sazonal.
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/content/ri/relatorioinflacao/202506/rpm202506b1p.pdf"
+      revisavel: true
+      sobre_revisoes: "Desde abril de 2025 os números-índice estão na base 2022=100 (antes 2002=100). A troca não altera as variações, mas níveis guardados antes disso não são comparáveis com os atuais. O ajuste sazonal reestima a série inteira a cada divulgação."
     revisao: {status: pendente, por: null}
 
   - codigo: 4380
@@ -319,6 +425,11 @@ series:
     notas: >-
       Trimestre móvel terminado no mês indicado. Trimestres móveis vizinhos têm dois
       meses em comum; compare com o mesmo trimestre do ano anterior.
+    metodologia:
+      documentacao:
+        - "https://agenciadenoticias.ibge.gov.br/agencia-noticias/32362-desemprego-recua-para-12-6-no-terceiro-trimestre-e-atinge-13-5-milhoes-de-pessoas.html"
+      revisavel: true
+      sobre_revisoes: "Em 2021 o IBGE reponderou a série inteira com novas projeções de população; reponderações assim podem se repetir."
     revisao: {status: pendente, por: null}
 
   # ------------------------------------------------------------------ fiscal
@@ -342,6 +453,9 @@ series:
     tema: fiscal
     termos: [dívida bruta, dbgg, dívida pública bruta, endividamento]
     notas: "Metodologia vigente desde 2008. Razão sobre o PIB dos últimos 12 meses."
+    metodologia:
+      documentacao:
+        - "https://dadosabertos.bcb.gov.br/dataset/13762-divida-bruta-do-governo-geral--pib---metodologia-utilizada-a-partir-de-2008"
     revisao: {status: pendente, por: null}
 
   # ---------------------------------------------------------------- externo
@@ -366,8 +480,15 @@ series:
     tema: cambio
     termos: [dólar, dolar, câmbio, cambio, ptax, ptax venda, cotação do dólar]
     notas: >-
-      PTAX de venda: média das consultas do BCB aos dealers ao longo do dia, divulgada
-      no fim da tarde. Dias sem negociação não têm valor.
+      PTAX de venda: média de quatro consultas do BCB aos dealers (janelas entre 10h e
+      13h10), descartadas as duas maiores e as duas menores cotações de cada consulta.
+      Divulgada depois da última consulta, no início da tarde. Dias sem negociação não
+      têm valor.
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/pre/normativos/circ/2010/pdf/circ_3506_v3_p.pdf"
+      revisavel: false
+      divulgacao: "Dias úteis, depois da última das quatro consultas do dia (janela das 13h00 às 13h10)."
     revisao: {status: pendente, por: null}
 
   - codigo: 10813
@@ -379,4 +500,9 @@ series:
     tema: cambio
     termos: [dólar compra, ptax compra]
     notas: "PTAX de compra. Para conversões contábeis costuma-se usar a de venda (série 1)."
+    metodologia:
+      documentacao:
+        - "https://www.bcb.gov.br/pre/normativos/circ/2010/pdf/circ_3506_v3_p.pdf"
+      revisavel: false
+      divulgacao: "Dias úteis, junto com a PTAX de venda."
     revisao: {status: pendente, por: null}

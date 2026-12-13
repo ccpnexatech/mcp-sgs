@@ -21,7 +21,8 @@ Regras:
 - Nenhum número de memória: todo valor vem de obter_serie (ou de outra ferramenta do servidor).
 - Nenhuma conta feita por você: use a transformação pronta ou a ferramenta dedicada,
   se o servidor tiver uma (veja a lista de ferramentas disponíveis).
-- Repasse os avisos da resposta (revisão pendente, quebra de série, série oficial equivalente).
+- Repasse os avisos da resposta (nível da revisão metodológica, quebra de série,
+  série revisável, série oficial equivalente).
 - Termine com a fonte, usando o campo como_citar e a data da consulta.
 - Se faltar série ou cálculo, diga o que faltou e use reportar_lacuna."""
 
