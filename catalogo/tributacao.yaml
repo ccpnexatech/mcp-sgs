@@ -1,0 +1,49 @@
+# Tributação da renda fixa para pessoa física, como dado (ADR 0014).
+#
+# Só regras com lei de origem e data de vigência. Uma mudança de lei vira uma
+# entrada nova com vigente_desde, nunca uma edição silenciosa da antiga.
+# "pendencias" guarda propostas aprovadas ou em tramitação que ainda não valem:
+# o servidor só as cita em aviso, nunca as aplica.
+# Revisão como a do catálogo: quem conferir registra nome e data em revisao.
+
+versao: 1
+
+ir_regressivo:
+  descricao: "IR retido na fonte sobre o rendimento de aplicações de renda fixa, pelo prazo em dias corridos."
+  vigente_desde: 2005-01-01
+  fonte: "Lei 11.033/2004, art. 1º"
+  url: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm"
+  faixas:
+    - {ate_dias: 180, aliquota: "22.5"}
+    - {ate_dias: 360, aliquota: "20"}
+    - {ate_dias: 720, aliquota: "17.5"}
+    - {ate_dias: null, aliquota: "15"}
+
+iof_regressivo:
+  descricao: "IOF sobre o rendimento de resgates de renda fixa antes de 30 dias; percentual do rendimento pelo número de dias corridos."
+  vigente_desde: 2008-01-01
+  fonte: "Decreto 6.306/2007, art. 32 e anexo"
+  url: "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/decreto/d6306.htm"
+  # Posição k (começando em 1) = percentual para resgate com k dias; do dia 30 em diante, zero.
+  percentuais: [96, 93, 90, 86, 83, 80, 76, 73, 70, 66, 63, 60, 56, 53, 50, 46, 43, 40, 36, 33, 30, 26, 23, 20, 16, 13, 10, 6, 3]
+
+isencoes_pf:
+  - produto: lci_lca
+    descricao: "LCI e LCA: rendimento isento de IR para pessoa física (o IOF de resgate antes de 30 dias continua valendo)."
+    fonte: "Lei 11.033/2004, art. 3º, incisos II (LCI) e IV (LCA)"
+    url: "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11033.htm"
+  - produto: poupanca
+    descricao: "Caderneta de poupança: rendimento isento de IR para pessoa física e sem IOF."
+    fonte: "Lei 8.981/1995, art. 68, inciso III"
+    url: "https://www.planalto.gov.br/ccivil_03/leis/l8981.htm"
+
+pendencias:
+  - descricao: >-
+      Projeto do pacote fiscal aprovado pelo Congresso em 11/12/2026, pendente de sanção:
+      IR de 5% retido na fonte para LCI, LCA, CRI, CRA e LIG emitidas a partir de
+      01/01/2027; títulos emitidos até 31/12/2026 mantêm a isenção. A tabela regressiva
+      de CDB e Tesouro não muda.
+    url: "https://www.infomoney.com.br/onde-investir/lci-lca-cri-cra-fii-fiagro-veja-como-fica-a-tributacao-de-isentos-apos-mudancas/"
+    conferido_em: 2026-12-13
+
+revisao: {status: pendente, por: null}
