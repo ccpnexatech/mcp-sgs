@@ -29,6 +29,9 @@ O servidor traz um roteiro pronto para cada público. No Claude Desktop, eles ap
 | `preparar_dados_pesquisa` | Pesquisadores, pós-graduandos | Séries com quebras, revisões e parágrafo de fonte para o artigo |
 | `explicar_indicador` | Estudantes, professores | O que o indicador mede, como ler e um exemplo real |
 | `acompanhar_credito` | Bancos, analistas de crédito | Saldo, taxa e inadimplência comparados à Selic |
+| `boletim_do_dia` | Educadores financeiros, assessores, criadores de conteúdo | Selic, CDI, IPCA, dólar, juro real e próximos eventos |
+| `simular_investimento` | Assessores, planejadores, investidores | Rendimento bruto e líquido de produtos de renda fixa no histórico |
+| `explicar_para_investidor` | Educadores financeiros | Um conceito de investimento com exemplo calculado |
 
 Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma conta feita pelo modelo, avisos repassados e fonte citada.
 
@@ -77,6 +80,32 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 **Também ajuda:** `resumir_serie` dá última leitura, acumulado em 12 meses, máxima, mínima e uma frase pronta; o juro real sai por Fisher com `obter_serie(4390, transformacao="juro_real_12_meses")`, nunca por subtração.
 
 **Ainda falta:** juro real ex-ante com o Focus e calendário de divulgação (exige fonte nova e ADR).
+
+## Educadores financeiros, assessores e investidores pessoa física
+
+**O que fazem:** escolas de investimento como a AUVP publicam conteúdo diário de mercado e ensinam o investidor pessoa física a escolher renda fixa; assessores e planejadores comparam produtos para clientes.
+
+**A dor:** a pergunta número um é "quanto rende de verdade?". A resposta exige a taxa oficial de cada dia (CDI, Selic), a inflação do período, o IR regressivo pelo prazo, o IOF dos primeiros 30 dias e as isenções de LCI, LCA e poupança. A IA costuma errar em pelo menos um desses passos, e a data da próxima reunião do Copom costuma vir de memória.
+
+**Pergunta real:** "Quanto R$ 10 mil num CDB a 100% do CDI renderam líquido em 2024? E numa LCI a 90% do CDI e na poupança?"
+
+**Ferramentas:** prompt `simular_investimento` → `simular_renda_fixa` e `taxa_equivalente` (em construção); hoje, `corrigir_valor(indice="cdi")` dá o bruto. Para o dia a dia, `boletim_do_dia` reúne meta Selic, CDI, IPCA em 12 meses, dólar PTAX, juro real (`juro_real_12_meses`) e a agenda do Copom.
+
+**Por que usar:** as taxas vêm do Banco Central dia a dia, as regras de tributação ficam num arquivo com a lei e a vigência, e toda simulação avisa que é cálculo com dado público, não recomendação.
+
+**Exemplo de resposta:**
+
+> | Produto | Bruto | IR | Líquido | Acima do IPCA |
+> | --- | --- | --- | --- | --- |
+> | CDB 100% do CDI | R$ ‹valor› | R$ ‹valor› (‹alíquota›%) | R$ ‹valor› | ‹valor›% |
+> | LCI 90% do CDI | R$ ‹valor› | isento | R$ ‹valor› | ‹valor›% |
+> | Poupança | R$ ‹valor› | isento | R$ ‹valor› | ‹valor›% |
+>
+> Simulação com dados passados; o resultado real depende do emissor, da taxa contratada e de custos. Não é recomendação de investimento.
+>
+> Fonte: Banco Central do Brasil, SGS, séries 12 (CDI), 195 (poupança) e 433 (IPCA, produzido pelo IBGE). Consultado em ‹dd/mm/aaaa›. Licença ODbL.
+
+**Ainda falta:** juro real ex-ante e Focus por reunião do Copom, e taxas do Tesouro Direto (IPCA+ e prefixado de mercado), em construção numa frente própria.
 
 ## Bancos: crédito, tesouraria e risco
 

@@ -211,3 +211,95 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "dado de interpretação.",
             ],
         )
+
+    @servidor.prompt(
+        title="Boletim do dia para quem investe",
+        description=(
+            "Para educadores financeiros, assessores e criadores de conteúdo: Selic, CDI, "
+            "inflação, dólar, juro real e próximos eventos (Copom, IPCA), com fonte."
+        ),
+    )
+    def boletim_do_dia() -> str:
+        return _roteiro(
+            "Monte o boletim de hoje para investidores pessoa física, só com dados oficiais.",
+            [
+                "Use painel_mercado se disponível; senão, resumir_serie para a meta Selic "
+                "(432), o CDI acumulado no mês (4391), o IPCA (433, acumulado em 12 meses) e "
+                "o dólar PTAX de venda (1). Dê cada valor com a data de referência.",
+                "Traga o juro real em 12 meses com obter_serie(4390, "
+                "transformacao='juro_real_12_meses'); nunca subtraia à mão.",
+                "Liste os próximos eventos com proximos_eventos, se disponível (reunião do "
+                "Copom, divulgação do IPCA e do IPCA-15). Se não houver essa ferramenta, não "
+                "informe datas de memória: diga que a agenda não está disponível.",
+                "Se o servidor tiver o Focus, traga a mediana das expectativas de IPCA e "
+                "Selic e diga que é expectativa de mercado, não dado oficial.",
+                "Feche com 3 frases simples do que isso muda para quem investe em renda "
+                "fixa, separando dado de interpretação, e com o aviso: cálculo com dados "
+                "públicos, não é recomendação de investimento.",
+            ],
+        )
+
+    @servidor.prompt(
+        title="Simular um investimento de renda fixa",
+        description=(
+            "Para assessores, planejadores e investidores: quanto um CDB, LCI/LCA, título "
+            "pós-Selic, IPCA+, prefixado ou a poupança teria rendido, bruto e líquido."
+        ),
+    )
+    def simular_investimento(
+        valor: Annotated[str, Field(description="Valor aplicado em reais, ex.: '10000'.")],
+        data_inicial: Annotated[str, Field(description="Data da aplicação, ex.: '2023-01-02'.")],
+        data_final: Annotated[str, Field(description="Data do resgate, ex.: '2024-12-30'.")],
+        produtos: Annotated[
+            str,
+            Field(
+                description="Produtos a comparar, ex.: 'CDB 100% do CDI, LCI 90% do CDI, poupança'."
+            ),
+        ],
+    ) -> str:
+        return _roteiro(
+            f"Compare quanto R$ {valor} aplicados de {data_inicial} a {data_final} teriam "
+            f"rendido em: {produtos}.",
+            [
+                "Use simular_renda_fixa se disponível: ela aplica as taxas oficiais do "
+                "período, o IR regressivo, o IOF dos primeiros 30 dias e as isenções. Se não "
+                "houver, use corrigir_valor (selic, cdi) para o bruto, diga que o líquido "
+                "não pôde ser calculado e registre a lacuna.",
+                "Para comparar LCI/LCA com CDB, use taxa_equivalente, se disponível.",
+                "Mostre uma tabela por produto: valor bruto, imposto, valor líquido, "
+                "rentabilidade líquida em % e quanto rendeu acima da inflação (IPCA do "
+                "mesmo período, calculado pelo servidor).",
+                "Diga quais regras de tributação foram usadas e de quando são.",
+                "Avise que é simulação com dados passados, que o resultado real depende do "
+                "emissor, das taxas contratadas e de custos, e que não é recomendação de "
+                "investimento.",
+            ],
+        )
+
+    @servidor.prompt(
+        title="Explicar um conceito de investimento com dados reais",
+        description=(
+            "Para educadores financeiros: explica juro real, CDI, poupança, IPCA+, "
+            "Copom ou tributação com um exemplo calculado pelo servidor."
+        ),
+    )
+    def explicar_para_investidor(
+        conceito: Annotated[
+            str,
+            Field(description="Conceito, ex.: 'juro real', 'por que a poupança perde do CDI'."),
+        ],
+    ) -> str:
+        return _roteiro(
+            f"Explique «{conceito}» para um investidor iniciante, com um exemplo real.",
+            [
+                "Explique o conceito em linguagem simples, em até 5 frases, sem jargão sem "
+                "explicação.",
+                "Monte um exemplo com dados oficiais: escolha as séries com buscar_serie e "
+                "calcule com as ferramentas do servidor (simular_renda_fixa, "
+                "taxa_equivalente, historico_copom ou comparar_series, se disponíveis).",
+                "Mostre o exemplo em uma tabela curta e diga o que o número ensina.",
+                "Aponte o erro comum sobre o conceito (ex.: somar taxas mensais, comparar "
+                "LCI com CDB sem descontar o IR).",
+                "Feche com o aviso: conteúdo educativo, não é recomendação de investimento.",
+            ],
+        )
