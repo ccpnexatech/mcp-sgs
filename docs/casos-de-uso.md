@@ -89,9 +89,11 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 
 **Pergunta real:** "Quanto R$ 10 mil num CDB a 100% do CDI renderam líquido em 2024? E numa LCI a 90% do CDI e na poupança?"
 
-**Ferramentas:** prompt `simular_investimento` → `simular_renda_fixa` e `taxa_equivalente` (em construção); hoje, `corrigir_valor(indice="cdi")` dá o bruto. Para o dia a dia, `boletim_do_dia` reúne meta Selic, CDI, IPCA em 12 meses, dólar PTAX, juro real (`juro_real_12_meses`) e a agenda do Copom.
+**Ferramentas:** prompt `simular_investimento` → `simular_renda_fixa(valor=10000, indexador="cdi", data_aplicacao=..., taxa=100)`, de novo com `isento_ir=true` e `taxa=90` para a LCI. A resposta já traz a comparação com a poupança e o ganho acima do IPCA. `taxa_equivalente` diz quanto uma LCI a 90% do CDI vale num CDB do mesmo prazo. Para o dia a dia, `boletim_do_dia` usa `painel_mercado` (meta Selic, Selic efetiva, CDI, IPCA, juro real ex-post e dólar numa chamada), `historico_copom` (decisões e ciclo atual) e `proximos_eventos` (agenda do Copom com fonte de cada data).
 
-**Por que usar:** as taxas vêm do Banco Central dia a dia, as regras de tributação ficam num arquivo com a lei e a vigência, e toda simulação avisa que é cálculo com dado público, não recomendação.
+**Por que usar:** as taxas vêm do Banco Central dia a dia, as regras de tributação ficam num arquivo com a lei e a vigência, e toda simulação avisa que é cálculo com dado público, não recomendação. A simulação só olha para o passado; o futuro aparece como expectativa do Focus, separada.
+
+**Atenção à tributação:** o pacote fiscal aprovado em 11/12/2026, ainda pendente de sanção, prevê IR de 5% para LCI/LCA emitidas a partir de 01/01/2027. Enquanto não vira lei, as respostas avisam disso e não aplicam a alíquota.
 
 **Exemplo de resposta:**
 

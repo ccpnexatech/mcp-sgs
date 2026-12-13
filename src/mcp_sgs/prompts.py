@@ -223,14 +223,14 @@ def registrar_prompts(servidor: MCPServer) -> None:
         return _roteiro(
             "Monte o boletim de hoje para investidores pessoa física, só com dados oficiais.",
             [
-                "Use painel_mercado se disponível; senão, resumir_serie para a meta Selic "
-                "(432), o CDI acumulado no mês (4391), o IPCA (433, acumulado em 12 meses) e "
-                "o dólar PTAX de venda (1). Dê cada valor com a data de referência.",
+                "Use painel_mercado(data=null) se disponível; senão, resumir_serie para a "
+                "meta Selic (432), o CDI acumulado no mês (4391), o IPCA (433, acumulado "
+                "em 12 meses) e o dólar PTAX de venda (1). Dê cada valor com a data de referência.",
                 "Traga o juro real em 12 meses com obter_serie(4390, "
                 "transformacao='juro_real_12_meses'); nunca subtraia à mão.",
-                "Liste os próximos eventos com proximos_eventos, se disponível (reunião do "
-                "Copom, divulgação do IPCA e do IPCA-15). Se não houver essa ferramenta, não "
-                "informe datas de memória: diga que a agenda não está disponível.",
+                "Liste os próximos eventos com proximos_eventos(tipo=null), se disponível, e "
+                "o ciclo de juros com historico_copom. Não informe datas de memória: se a "
+                "agenda não tiver o evento, diga que a data não está disponível.",
                 "Se o servidor tiver o Focus, traga a mediana do IPCA 12 meses à frente "
                 "(obter_focus_inflacao_12_meses), a Selic esperada para a próxima reunião "
                 "(obter_focus_selic_copom) e o juro real ex-ante (calcular_juro_real_ex_ante), "
@@ -263,11 +263,14 @@ def registrar_prompts(servidor: MCPServer) -> None:
             f"Compare quanto R$ {valor} aplicados de {data_inicial} a {data_final} teriam "
             f"rendido em: {produtos}.",
             [
-                "Use simular_renda_fixa se disponível: ela aplica as taxas oficiais do "
-                "período, o IR regressivo, o IOF dos primeiros 30 dias e as isenções. Se não "
+                "Use simular_renda_fixa se disponível, uma chamada por produto: indexador "
+                "cdi, selic, prefixado, ipca ou poupanca; taxa em % do CDI ou da Selic, % a.a. "
+                "no prefixado ou juro real % a.a. no ipca; isento_ir=true para LCI/LCA. Ela "
+                "aplica as taxas oficiais do período, o IR regressivo e o IOF. Se não "
                 "houver, use corrigir_valor (selic, cdi) para o bruto, diga que o líquido "
                 "não pôde ser calculado e registre a lacuna.",
-                "Para comparar LCI/LCA com CDB, use taxa_equivalente, se disponível.",
+                "Para comparar LCI/LCA com CDB, use taxa_equivalente, se disponível, e "
+                "repasse o aviso sobre mudanças de tributação de LCI/LCA quando houver.",
                 "Para um título do Tesouro Direto, use obter_tesouro_direto se disponível, "
                 "para a taxa de mercado na data da aplicação.",
                 "Mostre uma tabela por produto: valor bruto, imposto, valor líquido, "
