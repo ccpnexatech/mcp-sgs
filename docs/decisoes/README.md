@@ -18,4 +18,5 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0008](0008-fase-3-focus-e-ptax.md) | Fase 3 antecipada: Focus (Olinda) e PTAX | proposta |
 | [0009](0009-fase-4-sidra-caged-e-degraus.md) | Fase 4 antecipada: SIDRA, CAGED e degraus de acesso | proposta |
 | [0010](0010-qualidade-das-descricoes-tdqs.md) | Qualidade das descrições das ferramentas na CI (TDQS lint) | proposta |
+| [0011](0011-prompts-por-publico.md) | Prompts MCP prontos por público | proposta |
 | [0012](0012-revisao-metodologica-em-tres-niveis.md) | Revisão metodológica em três níveis, com ficha por série | proposta |

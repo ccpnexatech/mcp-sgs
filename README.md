@@ -7,9 +7,43 @@ Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistente
 
 > **Situação:** código das fases 1 a 4 escrito; nada publicado. As quatro ferramentas da fase 1 funcionam via stdio; o modo HTTP (fase 2) está pronto para implantar; Focus e SIDRA (fases 3 e 4) existem desligados por padrão. Pendências: revisão metodológica do catálogo, rodar a bateria do portão da fase 1, hospedagem, CAGED e os degraus pagos (ver ADRs 0007 a 0009).
 
-## Por que existe
+Pergunte em português, receba o número oficial com a fonte citada:
 
-Quando um assistente de IA responde números econômicos de memória, ele erra: mistura o primeiro valor divulgado com revisões, confunde períodos e "conhece" dados que ainda não saíram. O mcp-sgs resolve isso buscando o dado na fonte oficial, fazendo os cálculos em código testado e citando a fonte em toda resposta.
+> **Você:** Qual foi o IPCA acumulado em 12 meses até dezembro de 2024?
+>
+> **Assistente com mcp-sgs:** ‹valor›% (série oficial 13522). Fonte: IBGE, via Banco Central do Brasil, SGS. Consultado em ‹data›. Licença ODbL.
+
+O número vem da API do Banco Central na hora da pergunta, nunca da memória do modelo; a conta é feita em código testado; e toda resposta diz de onde veio o dado.
+
+## Para quem é e o que resolve
+
+| Você é | Uma pergunta típica | O que o mcp-sgs faz por você |
+| --- | --- | --- |
+| **Pesquisador** | "IPCA e meta Selic de 2010 a 2024 para uma regra de Taylor. Há quebra de série?" | Junta séries longas, avisa quebras e revisões, registra a data da consulta para reprodução |
+| **Consultor ou analista** | "Como está a inflação em 12 meses e o núcleo?" | Acumulados testados contra a série oficial, panorama pronto, dado separado de interpretação |
+| **Banco (crédito, tesouraria)** | "A inadimplência subiu em 12 meses? E a taxa média?" | Séries curadas com unidade e recorte claros, comparadas à Selic |
+| **Estudante** | "Por que não posso somar o IPCA de cada mês?" | Explica o indicador com o dado real e o cálculo composto |
+| **Jornalista ou checador** | "A inflação no mandato passou de 25%?" | Acumulado entre duas datas em uma chamada e citação pronta para a matéria |
+| **Cidadão, advogado, contador** | "Quanto fica meu aluguel corrigido pelo IGP-M?" | Correção pelo índice oficial, dizendo quais meses entraram |
+
+Cada caso, com a ferramenta usada e um exemplo de resposta, está no **[guia de casos de uso](docs/casos-de-uso.md)**.
+
+## Por que não perguntar direto à IA
+
+Quando um assistente responde números econômicos de memória, ele erra: mistura o primeiro valor divulgado com revisões, confunde períodos e "conhece" dados que ainda não saíram ([Total Recall?, Federal Reserve, 2025](https://www.federalreserve.gov/econres/feds/total-recall-evaluating-the-macroeconomic-knowledge-of-large-language-models.htm)). Também erra contas simples, como somar taxas mensais em vez de compô-las. O mcp-sgs tira essas duas tarefas do modelo.
+
+## Prompts prontos
+
+Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
+
+| Prompt | Para quem |
+| --- | --- |
+| `checar_afirmacao` | Jornalistas, checadores, cidadãos |
+| `corrigir_valor_por_indice` | Cidadãos, advogados, contadores |
+| `panorama_conjuntura` | Consultores, analistas |
+| `preparar_dados_pesquisa` | Pesquisadores |
+| `explicar_indicador` | Estudantes, professores |
+| `acompanhar_credito` | Bancos, analistas de crédito |
 
 ## Princípios
 
@@ -131,4 +165,4 @@ Este projeto não tem vínculo com o Banco Central do Brasil.
 
 ## Documentos
 
-[Contribuição](CONTRIBUTING.md) · [Governança](GOVERNANCE.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)
+[Casos de uso](docs/casos-de-uso.md) · [Contribuição](CONTRIBUTING.md) · [Governança](GOVERNANCE.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Decisões](docs/decisoes/)
