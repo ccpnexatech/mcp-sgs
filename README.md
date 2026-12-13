@@ -98,7 +98,7 @@ Variáveis de ambiente:
 | --- | --- | --- |
 | `MCP_SGS_CACHE` | pasta de cache do sistema | Onde o cache local é gravado |
 | `MCP_SGS_LACUNAS` | `0` | `1` ativa o registro local de lacunas (`lacunas.jsonl` na pasta de cache) |
-| `MCP_SGS_FOCUS` | `0` | `1` registra `obter_expectativas_focus` (fase 3, acessa `olinda.bcb.gov.br`) |
+| `MCP_SGS_FOCUS` | `0` | `1` registra `obter_expectativas_focus`, `obter_focus_inflacao_12_meses`, `obter_focus_selic_copom` e `calcular_juro_real_ex_ante` (fase 3, acessa `olinda.bcb.gov.br`, ADRs 0008 e 0015) |
 | `MCP_SGS_SIDRA` | `0` | `1` registra `obter_tabela_sidra` (fase 4, acessa `apisidra.ibge.gov.br`) |
 
 ### Modo HTTP (conector remoto, fase 2)

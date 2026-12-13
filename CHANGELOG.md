@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- Com `MCP_SGS_FOCUS=1`: `obter_focus_inflacao_12_meses` (IPCA ou IGP-M esperado para os 12 meses seguintes, série suavizada), `obter_focus_selic_copom` (meta Selic esperada por reunião do Copom e trajetória da última coleta) e `calcular_juro_real_ex_ante` (meta Selic vigente contra o IPCA esperado, por Fisher, com as duas fontes citadas). ADR 0015.
 - Prompts para quem investe: `boletim_do_dia`, `simular_investimento` e `explicar_para_investidor`, com aviso de que não é recomendação de investimento.
 - Caso de uso de educadores financeiros, assessores e investidores pessoa física no guia e no README.
 - Ferramentas `listar_transformacoes`, `comparar_series` (2 a 5 séries alinhadas por data), `resumir_serie` (último valor, mínimo, máximo, média, mediana, 12 meses, "maior/menor desde", frescor do dado e frase pronta) e `corrigir_valor` (IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic e CDI, com a regra de datas na resposta). ADR 0013.
