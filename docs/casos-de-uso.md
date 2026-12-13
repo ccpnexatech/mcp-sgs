@@ -13,6 +13,7 @@ O que isso poupa, para todos os públicos:
 | Descobrir o código da série (o SGS não busca por nome) | `buscar_serie("inflação")` |
 | Baixar em janelas de 10 anos e juntar | `obter_serie` divide e junta sozinho |
 | Lembrar que taxas se compõem, não se somam | Transformações testadas (`acumulado_no_periodo`, `acumulado_12_meses`...) |
+| Saber que transformações valem para a série | `listar_transformacoes(codigo)` |
 | Saber se a série mudou de metodologia | Avisos de revisão e de quebra de série na resposta ([revisão metodológica](revisao/README.md)) |
 | Montar a citação | Campo `como_citar` pronto, com data da consulta |
 
@@ -51,7 +52,9 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 >
 > Fonte: IBGE, via Banco Central do Brasil, SGS, série 433 (IPCA, variação mensal). Banco Central do Brasil, SGS, série 432 (meta Selic). Consultado em ‹dd/mm/aaaa›. Licença ODbL.
 
-**Ainda falta:** conversão de periodicidade (mensal para trimestral) e histórico de versões. Os dois estão no backlog.
+**Também ajuda:** `comparar_series` alinha séries de periodicidades diferentes, e `media_mensal` e `fim_de_mes` levam séries diárias para mensal.
+
+**Ainda falta:** conversão de mensal para trimestral ou anual e histórico de versões. Os dois estão no backlog.
 
 ## Consultores e analistas de mercado
 
@@ -71,7 +74,9 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 >
 > Fonte: IBGE, via Banco Central do Brasil, SGS, séries 433 e 4466. Consultado em ‹dd/mm/aaaa›. Licença ODbL.
 
-**Ainda falta:** comparar séries, resumo pronto e juro real (em construção), calendário de divulgação (exige fonte nova e ADR).
+**Também ajuda:** `resumir_serie` dá última leitura, acumulado em 12 meses, máxima, mínima e uma frase pronta; o juro real sai por Fisher com `obter_serie(4390, transformacao="juro_real_12_meses")`, nunca por subtração.
+
+**Ainda falta:** juro real ex-ante com o Focus e calendário de divulgação (exige fonte nova e ADR).
 
 ## Bancos: crédito, tesouraria e risco
 
@@ -81,7 +86,7 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 
 **Pergunta real:** "A inadimplência total subiu nos últimos 12 meses? E a taxa média de juros do crédito?"
 
-**Ferramentas:** prompt `acompanhar_credito` → `obter_serie` para 21082 (inadimplência) e 20714 (taxa média), e 432 (meta Selic) para comparar.
+**Ferramentas:** prompt `acompanhar_credito` → `comparar_series([21082, 20714, 432])` ou `obter_serie` série a série.
 
 **Por que usar:** o catálogo diz a unidade e o recorte de cada série; não há risco de pegar a série de pessoa física achando que é o total.
 
@@ -129,7 +134,7 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 >
 > Fonte: IBGE, via Banco Central do Brasil, SGS, série 433. Consultado em ‹dd/mm/aaaa›. Licença ODbL.
 
-**Ainda falta:** "maior/menor desde" pronto (previsto na ferramenta de resumo).
+**Também ajuda:** `resumir_serie` responde "maior desde" e "menor desde" nos campos `ultimo_e_o_maior_desde` e `ultimo_e_o_menor_desde`.
 
 ## Cidadãos, advogados e contadores
 
@@ -139,9 +144,9 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 
 **Pergunta real:** "Meu aluguel de R$ 1.500 começou em janeiro de 2024 com reajuste pelo IGP-M. Quanto fica em janeiro de 2025?"
 
-**Ferramentas:** prompt `corrigir_valor_por_indice` → `obter_serie(189)` com `acumulado_no_periodo` (ou a ferramenta de correção de valores, quando entrar).
+**Ferramentas:** prompt `corrigir_valor_por_indice` → `corrigir_valor(valor=1500, indice="igpm", data_inicial=...)`. Para escolher o índice, `comparar_series([433, 189, 188], transformacoes=["acumulado_12_meses"])` mostra IPCA, IGP-M e INPC lado a lado.
 
-**Por que usar:** a conta vem do índice oficial mês a mês, e a resposta diz quais meses entraram, que é onde contratos e calculadoras costumam divergir.
+**Por que usar:** a conta vem do índice oficial mês a mês, e a resposta traz a regra, a fórmula e o fator. `corrigir_valor` inclui o mês inicial e o final, como a Calculadora do Cidadão; é aí que contratos e calculadoras costumam divergir.
 
 **Exemplo de resposta:**
 
@@ -149,7 +154,7 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 >
 > Fonte: FGV, via Banco Central do Brasil, SGS, série 189. Consultado em ‹dd/mm/aaaa›. Licença ODbL.
 
-**Ainda falta:** Taxa Legal e IPCA-E no catálogo, e a ferramenta dedicada de correção de valores (em construção).
+**Ainda falta:** Taxa Legal, IPCA-E, TR e poupança (no backlog).
 
 ## Gestores públicos e quem trabalha com economia regional
 

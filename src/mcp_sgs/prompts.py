@@ -4,9 +4,9 @@ Cada prompt é um roteiro de trabalho que o usuário escolhe no cliente MCP (no 
 Desktop, pelo menu de prompts). O texto só orienta o assistente: os números continuam
 vindo das ferramentas, e os cálculos, das transformações testadas.
 
-Os roteiros citam as ferramentas da fase 1 e mandam preferir uma ferramenta dedicada
-quando o servidor a oferecer (ex.: corrigir_valor), para não quebrar quando novas
-ferramentas entrarem.
+Os roteiros citam as ferramentas da fase 1 e, com "se disponível", as ferramentas de
+análise (corrigir_valor, resumir_serie, comparar_series, listar_transformacoes, ADR 0013),
+para funcionar com ou sem elas.
 """
 
 from __future__ import annotations
@@ -55,6 +55,8 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "Ache a série com buscar_serie e confira a unidade com descrever_serie.",
                 "Busque o valor com obter_serie. Para acumulados entre duas datas, use a "
                 "transformação acumulado_no_periodo; nunca some taxas mensais.",
+                "Para frases como 'maior desde', use resumir_serie se disponível (campos "
+                "ultimo_e_o_maior_desde e ultimo_e_o_menor_desde).",
                 "Dê o veredito (correta, imprecisa, falsa ou sem dado oficial) em uma "
                 "frase, seguido do número oficial e do período.",
                 "Aponte o erro mais provável quando houver (período trocado, taxas "
@@ -80,11 +82,13 @@ def registrar_prompts(servidor: MCPServer) -> None:
         return _roteiro(
             f"Atualize R$ {valor} de {data_inicial} até {data_final} pelo {indice or 'IPCA'}.",
             [
-                "Se o servidor tiver uma ferramenta de correção de valores, use-a. Senão, "
-                "ache a série mensal do índice com buscar_serie e peça a obter_serie a "
-                "transformação acumulado_no_periodo para o intervalo.",
-                "Diga quais meses entraram no cálculo (o mês inicial entra ou não), porque "
-                "contratos e calculadoras diferem nessa regra.",
+                "Use corrigir_valor se o servidor a oferecer (índices: ipca, ipca_15, inpc, "
+                "igpm, igpdi, selic, cdi). Senão, ache a série mensal do índice com "
+                "buscar_serie e peça a obter_serie a transformação acumulado_no_periodo.",
+                "Diga a regra de meses usada (corrigir_valor inclui o mês inicial e o final, "
+                "como a Calculadora do Cidadão), porque contratos e calculadoras diferem.",
+                "Se o usuário quiser comparar índices (ex.: aluguel por IGP-M ou IPCA), use "
+                "comparar_series com acumulado_12_meses, se disponível.",
                 "Mostre o fator acumulado, a variação em % e o valor corrigido, todos vindos "
                 "da ferramenta.",
                 "Avise que o resultado é referência, não laudo nem parecer, e que contratos "
@@ -112,11 +116,12 @@ def registrar_prompts(servidor: MCPServer) -> None:
             [
                 f"Use buscar_serie com '{tema}' e escolha de 2 a 4 séries centrais; diga por "
                 "que escolheu cada uma.",
-                "Para cada série, traga a última leitura com a data de referência e a "
-                "variação em 12 meses (transformação adequada à série, ou a ferramenta de "
-                "resumo se o servidor tiver uma).",
-                "Se o tema for juros, mostre o juro real calculado pelo servidor quando "
-                "houver ferramenta para isso; não subtraia inflação de juros à mão.",
+                "Para cada série, use resumir_serie se disponível (última leitura, 12 meses, "
+                "maior/menor desde, frase pronta); senão, obter_serie com a transformação "
+                "adequada (veja listar_transformacoes).",
+                "Se o tema for juros, mostre o juro real com obter_serie(4390, "
+                "transformacao='juro_real_12_meses'), se disponível; nunca subtraia inflação "
+                "de juros à mão.",
                 "Feche com 3 pontos de leitura econômica, separando o que é dado do que é "
                 "interpretação sua.",
             ],
@@ -145,8 +150,10 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "Liste as quebras de série e mudanças de metodologia dentro do período e "
                 "diga se a série é revisada depois da divulgação. O SGS guarda só a versão "
                 "atual: registre a data da consulta para reprodutibilidade.",
-                "Se as periodicidades forem diferentes, diga isso e não converta de cabeça; "
-                "use a ferramenta do servidor, se houver, ou registre a lacuna.",
+                "Se as periodicidades forem diferentes, não converta de cabeça: use "
+                "comparar_series ou transformações como media_mensal e fim_de_mes, se "
+                "disponíveis; mensal para trimestral ou anual ainda não existe, registre a "
+                "lacuna.",
                 "Entregue uma tabela por série e um parágrafo de fonte pronto para a seção "
                 "de dados do artigo, com códigos SGS e data de acesso.",
             ],
@@ -197,7 +204,8 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "por pessoa física, jurídica ou modalidade.",
                 "Para o saldo, traga a variação em 12 meses; para taxa e inadimplência, a "
                 "última leitura e a de 12 meses antes, sempre vindas de obter_serie.",
-                "Compare com a meta Selic no mesmo período (série 432).",
+                "Compare com a meta Selic no mesmo período (série 432), com comparar_series "
+                "se disponível.",
                 "Feche com o que os dados indicam sobre o ciclo de crédito, separando "
                 "dado de interpretação.",
             ],
