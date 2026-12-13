@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+### Adicionado
+
+- Seis prompts MCP prontos por público: `checar_afirmacao`, `corrigir_valor_por_indice`, `panorama_conjuntura`, `preparar_dados_pesquisa`, `explicar_indicador` e `acompanhar_credito` (ADR 0011).
+- Guia de casos de uso por público em `docs/casos-de-uso.md`: pergunta real, ferramenta, por que usar e exemplo de resposta citada.
+
+### Alterado
+
+- README começa pelos casos de uso e pelos públicos atendidos.
+
 ## [0.1.1] - 2026-12-13
 
 Release no GitHub, ainda sem publicação no PyPI. A revisão metodológica do catálogo e a bateria de perguntas, que são o portão da fase 1, continuam pendentes.
