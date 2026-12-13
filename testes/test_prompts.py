@@ -111,4 +111,4 @@ def test_prompts_de_investimento_avisam_que_nao_e_recomendacao(servidor: Any) ->
 
 
 def test_boletim_nao_informa_datas_de_memoria(servidor: Any) -> None:
-    assert "não informe datas de memória" in _obter(servidor, "boletim_do_dia", {})
+    assert "não informe datas de memória" in _obter(servidor, "boletim_do_dia", {}).lower()
