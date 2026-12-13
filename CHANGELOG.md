@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+### Adicionado
+
+- Ferramentas `listar_transformacoes`, `comparar_series` (2 a 5 séries alinhadas por data), `resumir_serie` (último valor, mínimo, máximo, média, mediana, 12 meses, "maior/menor desde", frescor do dado e frase pronta) e `corrigir_valor` (IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic e CDI, com a regra de datas na resposta). ADR 0013.
+- Transformações `media_movel_3_meses`, `media_movel_12_meses`, `anualizar`, `media_mensal`, `fim_de_mes`, `acumulado_mensal`, `juro_real` e `juro_real_12_meses` (Fisher, nunca subtração), todas com fórmula e "quando usar".
+- Séries oficiais equivalentes no catálogo: Selic diária (11) acumulada no mês = 4390 e anualizada = 1178; CDI diário (12) acumulado no mês = 4391.
+
 ## [0.1.1] - 2026-12-13
 
 Release no GitHub, ainda sem publicação no PyPI. A revisão metodológica do catálogo e a bateria de perguntas, que são o portão da fase 1, continuam pendentes.

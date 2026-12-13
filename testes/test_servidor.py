@@ -28,12 +28,52 @@ def servidor(tmp_path: Path) -> Any:
     return criar_servidor(fonte=fonte, lacunas=RegistroLacunas(pasta=tmp_path, ativo=False))
 
 
-def test_lista_as_quatro_ferramentas(servidor: Any) -> None:
+def test_lista_as_ferramentas_da_fase_1(servidor: Any) -> None:
     async def _listar() -> list[Any]:
         return list(await servidor.list_tools())
 
     nomes = {t.name for t in anyio.run(_listar)}
-    assert nomes == {"buscar_serie", "descrever_serie", "obter_serie", "reportar_lacuna"}
+    assert nomes == {
+        "buscar_serie",
+        "descrever_serie",
+        "obter_serie",
+        "listar_transformacoes",
+        "comparar_series",
+        "resumir_serie",
+        "corrigir_valor",
+        "reportar_lacuna",
+    }
+
+
+def test_corrigir_valor_aceita_numero_e_devolve_centavos(servidor: Any) -> None:
+    r = chamar(
+        servidor,
+        "corrigir_valor",
+        {
+            "valor": 1234.56,
+            "indice": "ipca",
+            "data_inicial": "2024-01-01",
+            "data_final": "2024-03-01",
+        },
+    )
+    dados = r.structured_content
+    assert dados["valor_inicial"] == "1234.56"
+    # 1234,56 x 1,0042 x 1,0083 x 1,0016 = 1252,0398... -> R$ 1.252,04.
+    assert dados["valor_corrigido"] == "1252.04"
+    assert dados["periodos_usados"] == 3
+
+
+def test_resumir_comparar_e_listar_pelo_mcp(servidor: Any) -> None:
+    resumo = chamar(
+        servidor,
+        "resumir_serie",
+        {"codigo": 433, "data_inicial": "2024-01-01", "data_final": "2024-03-01"},
+    )
+    assert resumo.structured_content["ultimo"]["valor"] == "0.16"
+    lista = chamar(servidor, "listar_transformacoes", {"codigo": None})
+    assert len(lista.structured_content["transformacoes"]) >= 15
+    with pytest.raises(ToolError, match="at most 5"):
+        chamar(servidor, "comparar_series", {"codigos": [433, 433, 433, 433, 433, 433]})
 
 
 def test_obter_serie_estruturado_com_valor_exato(servidor: Any) -> None:
