@@ -5,7 +5,7 @@
 
 Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistentes de IA acesso verificado às séries do **SGS** (Sistema Gerenciador de Séries Temporais) do Banco Central do Brasil.
 
-> **Situação:** código das fases 1 a 4 escrito; nada publicado. As quatro ferramentas da fase 1 funcionam via stdio; o modo HTTP (fase 2) está pronto para implantar; Focus e SIDRA (fases 3 e 4) existem desligados por padrão. Pendências: revisão metodológica do catálogo, rodar a bateria do portão da fase 1, hospedagem, CAGED e os degraus pagos (ver ADRs 0007 a 0009).
+> **Situação:** versão 0.1.1 no GitHub; a 0.2.0 está em preparação para a listagem no [Glama](https://glama.ai/mcp/servers). Treze ferramentas e nove prompts funcionam via stdio sem configuração; Focus, Tesouro Direto e SIDRA são opcionais e desligados por padrão; o modo HTTP está pronto para implantar, sem instância pública. Pendências: revisão metodológica assinada por economista, rodar a bateria do portão da fase 1 e hospedagem.
 
 Pergunte em português, receba o número oficial com a fonte citada:
 
@@ -57,7 +57,9 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 4. **Privacidade por padrão:** nada sai da sua máquina sem você ativar.
 5. **Pouco e bem feito.**
 
-## Ferramentas (fase 1)
+## Ferramentas
+
+Sempre ligadas, sem rede além de `api.bcb.gov.br`:
 
 | Ferramenta | O que faz |
 | --- | --- |
@@ -74,6 +76,34 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 | `historico_copom` | Altas, cortes e manutenções do Copom, meta atual e ciclo, da série 432 |
 | `proximos_eventos` | Próximas reuniões do Copom (agenda curada com fonte), sem chute |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
+
+### Ferramentas opcionais
+
+Ligadas por variável de ambiente, porque acessam outros domínios (cada um com ADR):
+
+| Ferramenta | Variável | O que faz |
+| --- | --- | --- |
+| `obter_expectativas_focus` | `MCP_SGS_FOCUS=1` | Expectativas anuais do Focus (IPCA, IGP-M, PIB, Selic, câmbio) por data de coleta |
+| `obter_focus_inflacao_12_meses` | `MCP_SGS_FOCUS=1` | Inflação esperada para os próximos 12 meses (IPCA ou IGP-M) |
+| `obter_focus_selic_copom` | `MCP_SGS_FOCUS=1` | Selic esperada por reunião do Copom e trajetória da última coleta |
+| `calcular_juro_real_ex_ante` | `MCP_SGS_FOCUS=1` | Juro real esperado: meta Selic contra o IPCA 12 meses do Focus, por Fisher |
+| `obter_tesouro_direto` | `MCP_SGS_TESOURO=1` | Taxas e preços de compra e venda de cada título e vencimento do Tesouro Direto |
+| `obter_tabela_sidra` | `MCP_SGS_SIDRA=1` | Uma variável de uma tabela do SIDRA (IBGE), nível Brasil |
+
+Expectativas do Focus são opinião de mercado, não dado oficial, e toda resposta diz isso. Simulações, painel e Tesouro Direto avisam que não são recomendação de investimento.
+
+Para ligar tudo no Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "sgs": {
+      "command": "mcp-sgs",
+      "env": { "MCP_SGS_FOCUS": "1", "MCP_SGS_TESOURO": "1" }
+    }
+  }
+}
+```
 
 ## Instalação e uso
 
@@ -144,18 +174,21 @@ Todas usam `Decimal` e arredondam para 4 casas só no fim. Quando existe série 
 | 0 | Fundação | Carta aprovada e decisões fechadas |
 | 1 | MVP local (stdio) | 100% de acerto numérico na bateria de perguntas |
 | 2 | Comunidade e conector remoto anônimo | Contribuições externas aprovadas sem quebrar testes |
-| 3 | Focus e PTAX | Demanda validada |
-| 4 | SIDRA, CAGED e planos de acesso | Demanda revelada |
+| 3 | Focus, PTAX e Tesouro Direto (já construídos, desligados por padrão) | Demanda validada |
+| 4 | SIDRA (construído, desligado), CAGED e planos de acesso | Demanda revelada |
 
 ## Estrutura
 
 ```
 src/mcp_sgs/
   servidor.py       registro das ferramentas MCP
+  prompts.py        prompts prontos por público
   transporte/       stdio (fase 1), HTTP e cota (fase 2)
   nucleo/           fonte, transformações, catálogo, cache, lacunas
-  fontes/           adaptadores (sgs.py)
+  fontes/           adaptadores (sgs.py; focus.py, sidra.py e tesouro.py opcionais)
 catalogo/sgs.yaml   catálogo curado, revisado por economistas
+catalogo/agenda.yaml agenda do Copom com fonte por data
+catalogo/tributacao.yaml  IR e IOF da renda fixa, com lei e vigência
 testes/             testes sem rede; testes/referencias/ guarda valores oficiais
 docs/decisoes/      ADRs
 ```
