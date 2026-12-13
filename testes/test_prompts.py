@@ -19,6 +19,9 @@ ESPERADOS = {
     "preparar_dados_pesquisa",
     "explicar_indicador",
     "acompanhar_credito",
+    "boletim_do_dia",
+    "simular_investimento",
+    "explicar_para_investidor",
 }
 
 
@@ -63,6 +66,14 @@ def test_todo_prompt_traz_as_regras_de_exatidao(servidor: Any) -> None:
         "preparar_dados_pesquisa": {"series": "IPCA, Selic", "periodo": "2010-01 a 2024-12"},
         "explicar_indicador": {"indicador": "IPCA"},
         "acompanhar_credito": {},
+        "boletim_do_dia": {},
+        "simular_investimento": {
+            "valor": "10000",
+            "data_inicial": "2023-01-02",
+            "data_final": "2024-12-30",
+            "produtos": "CDB 100% do CDI, poupança",
+        },
+        "explicar_para_investidor": {"conceito": "juro real"},
     }
     for nome, args in argumentos.items():
         texto = _obter(servidor, nome, args)
@@ -83,3 +94,21 @@ def test_argumentos_entram_no_roteiro(servidor: Any) -> None:
 def test_checagem_proibe_somar_taxas(servidor: Any) -> None:
     texto = _obter(servidor, "checar_afirmacao", {"afirmacao": "x"})
     assert "nunca some taxas mensais" in texto
+
+
+def test_prompts_de_investimento_avisam_que_nao_e_recomendacao(servidor: Any) -> None:
+    for nome, args in {
+        "boletim_do_dia": {},
+        "simular_investimento": {
+            "valor": "1",
+            "data_inicial": "2024-01-02",
+            "data_final": "2024-12-30",
+            "produtos": "CDB",
+        },
+        "explicar_para_investidor": {"conceito": "CDI"},
+    }.items():
+        assert "não é recomendação de investimento" in _obter(servidor, nome, args), nome
+
+
+def test_boletim_nao_informa_datas_de_memoria(servidor: Any) -> None:
+    assert "não informe datas de memória" in _obter(servidor, "boletim_do_dia", {}).lower()

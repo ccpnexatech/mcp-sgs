@@ -85,7 +85,17 @@ def checar_focus() -> list[str]:
         r = FonteFocus().anuais("IPCA", hoje.year, hoje - timedelta(days=30), hoje)
     except Exception as erro:
         return [f"Focus: erro {erro}"]
-    return [] if r.expectativas else ["Focus: nenhuma expectativa de IPCA nos últimos 30 dias"]
+    problemas = [] if r.expectativas else ["Focus: nenhuma expectativa de IPCA nos últimos 30 dias"]
+    try:
+        r12 = FonteFocus().inflacao_12_meses("IPCA", hoje - timedelta(days=30), hoje)
+        if not r12.expectativas:
+            problemas.append("Focus: nenhuma expectativa de IPCA 12 meses nos últimos 30 dias")
+        rs = FonteFocus().selic_por_reuniao(None, hoje - timedelta(days=14), hoje)
+        if not rs.trajetoria_ultima_coleta:
+            problemas.append("Focus: nenhuma expectativa de Selic por reunião nos últimos 14 dias")
+    except Exception as erro:
+        problemas.append(f"Focus (ADR 0015): erro {erro}")
+    return problemas
 
 
 def main() -> int:

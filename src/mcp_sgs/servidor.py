@@ -17,7 +17,14 @@ from mcp_types import ToolAnnotations
 from pydantic import BaseModel, Field
 
 from mcp_sgs import __version__
-from mcp_sgs.fontes.focus import FonteFocus, IndicadorFocus, RespostaFocus
+from mcp_sgs.fontes.focus import (
+    FonteFocus,
+    IndicadorFocus,
+    IndicadorInflacao12Meses,
+    RespostaFocus,
+    RespostaFocusInflacao12Meses,
+    RespostaFocusSelic,
+)
 from mcp_sgs.fontes.sgs import FonteSGS
 from mcp_sgs.fontes.sidra import FonteSidra, RespostaSidra
 from mcp_sgs.nucleo.analises import (
@@ -51,6 +58,8 @@ from mcp_sgs.nucleo.investimentos import (
 )
 from mcp_sgs.nucleo.investimentos import simular_renda_fixa as _simular
 from mcp_sgs.nucleo.investimentos import taxa_equivalente as _equivalente
+from mcp_sgs.nucleo.juro_real_ex_ante import RespostaJuroRealExAnte
+from mcp_sgs.nucleo.juro_real_ex_ante import calcular_juro_real_ex_ante as _calcular_ex_ante
 from mcp_sgs.nucleo.lacunas import RegistroLacunas, TipoLacuna
 from mcp_sgs.nucleo.servico import MetadadosSerie, RespostaSerie, ServicoSeries
 from mcp_sgs.nucleo.transformacoes import REGISTRO, ErroTransformacao
@@ -71,7 +80,8 @@ Regras para o assistente:
    período, série revisável pela fonte e série oficial equivalente.
 5. Se faltar série ou transformação, use reportar_lacuna (só grava se o usuário ativou).
 6. Há prompts prontos por público (checar_afirmacao, corrigir_valor_por_indice,
-   panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito).
+   panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito,
+   boletim_do_dia, simular_investimento, explicar_para_investidor).
 """
 
 _DESCRICAO_TRANSFORMACOES = "; ".join(f"{t.nome}: {t.descricao}" for t in REGISTRO.values())
@@ -588,6 +598,74 @@ def criar_servidor(
             respondentes por data de coleta). É previsão de mercado, não dado oficial."""
             try:
                 return fonte_focus.anuais(indicador, ano_referencia, data_inicial, data_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
+
+        @servidor.tool(title="Inflação esperada para 12 meses (Focus)", annotations=so_leitura)
+        def obter_focus_inflacao_12_meses(
+            indicador: Annotated[
+                IndicadorInflacao12Meses, Field(description="Índice de inflação: IPCA ou IGP-M.")
+            ],
+            data_inicial: Annotated[
+                date | None,
+                Field(description="Primeira data de coleta. Padrão: 30 dias antes da final."),
+            ] = None,
+            data_final: Annotated[
+                date | None, Field(description="Última data de coleta. Padrão: hoje.")
+            ] = None,
+        ) -> RespostaFocusInflacao12Meses:
+            """Inflação esperada pelo mercado para os 12 meses seguintes a cada data de
+            coleta do boletim Focus (série suavizada): mediana, média, mínimo, máximo e
+            respondentes. Use para "quanto o mercado espera de IPCA em 12 meses"; para o
+            ano-calendário use obter_expectativas_focus. É previsão de mercado, não o
+            índice oficial; o IPCA realizado vem de obter_serie (433)."""
+            try:
+                return fonte_focus.inflacao_12_meses(indicador, data_inicial, data_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
+
+        @servidor.tool(title="Selic esperada por reunião do Copom (Focus)", annotations=so_leitura)
+        def obter_focus_selic_copom(
+            data_final: Annotated[
+                date,
+                Field(description="Última data de coleta; use hoje para o boletim mais recente."),
+            ],
+            reuniao: Annotated[
+                str | None,
+                Field(
+                    pattern=r"^R[1-8]/(19|20)\d{2}$",
+                    description="Reunião no formato do BCB, ex.: R1/2027. Padrão: todas.",
+                ),
+            ] = None,
+            data_inicial: Annotated[
+                date | None,
+                Field(description="Primeira data de coleta. Padrão: 14 dias antes da final."),
+            ] = None,
+        ) -> RespostaFocusSelic:
+            """Meta Selic que o mercado espera ao fim de cada reunião do Copom, por data de
+            coleta do boletim Focus (mediana, média, mínimo, máximo e respondentes), mais a
+            trajetória por reunião na coleta mais recente. Use para "o que o mercado espera
+            do próximo Copom". É previsão de mercado: a decisão efetiva é a série 432 em
+            obter_serie."""
+            try:
+                return fonte_focus.selic_por_reuniao(reuniao, data_inicial, data_final)
+            except (ErroFonte, PeriodoInvalido) as erro:
+                raise ToolError(str(erro)) from erro
+
+        @servidor.tool(title="Juro real ex-ante (Selic e Focus)", annotations=so_leitura)
+        def calcular_juro_real_ex_ante(
+            data: Annotated[
+                date,
+                Field(description="Data de referência; use hoje para o último dado disponível."),
+            ],
+        ) -> RespostaJuroRealExAnte:
+            """Juro real ex-ante numa data: meta Selic vigente (SGS 432) contra a mediana do
+            Focus para o IPCA dos 12 meses seguintes, pela equação de Fisher, com as duas
+            fontes citadas. É uma aproximação: usa a meta vigente, não o swap DI de 360
+            dias. Para o juro real ex-post (inflação já ocorrida) use obter_serie com a
+            transformação juro_real_12_meses."""
+            try:
+                return _calcular_ex_ante(servico, fonte_focus, data)
             except (ErroFonte, PeriodoInvalido) as erro:
                 raise ToolError(str(erro)) from erro
 
