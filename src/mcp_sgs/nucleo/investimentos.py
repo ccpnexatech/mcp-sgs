@@ -40,6 +40,8 @@ SERIE_IPCA = 433
 SERIE_POUPANCA = 195
 MAX_OBS = 12000
 INICIO_DO_REAL = date(1994, 7, 1)
+INICIO_POUPANCA_NOVA = date(2012, 5, 4)
+LIMITE_SELIC_POUPANCA = Decimal("8.5")
 
 _CTX = Context(prec=28, rounding=ROUND_HALF_UP)
 _UM = Decimal(1)
@@ -184,6 +186,21 @@ def _fator_ipca(
     return fator, None, r
 
 
+def rendimento_poupanca(meta_selic_aa: Decimal, tr_pct: Decimal) -> Decimal:
+    """Rendimento de um mês da poupança nova (Lei 8.177/1991, art. 12, com a Lei 12.703/2012).
+
+    Remuneração adicional: 0,5% a.m. se a meta Selic passa de 8,5% a.a.; senão 70% da
+    meta, mensalizada: (1 + 0,7 x meta / 100)^(1/12) - 1. Composta com a TR do período:
+    [(1 + adicional) x (1 + TR / 100) - 1] x 100, em %, 4 casas.
+    """
+    with localcontext(_CTX):
+        if meta_selic_aa > LIMITE_SELIC_POUPANCA:
+            adicional = Decimal("0.005")
+        else:
+            adicional = _pot(_UM + Decimal("0.7") * meta_selic_aa / _CEM, _UM / 12) - _UM
+        return _q(((_UM + adicional) * (_UM + tr_pct / _CEM) - _UM) * _CEM)
+
+
 def _aniversario(dia: date) -> date:
     """Depósitos nos dias 29, 30 e 31 fazem aniversário no dia 1 do mês seguinte."""
     if dia.day >= 29:
@@ -191,7 +208,7 @@ def _aniversario(dia: date) -> date:
     return dia
 
 
-def _fator_poupanca(
+def fator_poupanca(
     servico: ServicoSeries, inicio: date, fim: date
 ) -> tuple[Decimal, int, RespostaSerie]:
     r = servico.obter(SERIE_POUPANCA, inicio, fim, max_observacoes=MAX_OBS)
@@ -234,6 +251,10 @@ def simular_renda_fixa(
         taxa = Decimal(100) if taxa is None else taxa
     if indexador == "poupanca":
         taxa, isento_ir = None, True
+        if data_aplicacao < INICIO_POUPANCA_NOVA:
+            raise PeriodoInvalido(
+                "A série 195 cobre só a poupança nova, com depósitos a partir de 04/05/2012."
+            )
 
     avisos: list[str] = []
     respostas: list[RespostaSerie] = []
@@ -283,7 +304,7 @@ def simular_renda_fixa(
                 "podem diferir."
             )
         elif indexador == "poupanca":
-            fator, n_aniv, r_poup = _fator_poupanca(servico, data_aplicacao, data_resgate)
+            fator, n_aniv, r_poup = fator_poupanca(servico, data_aplicacao, data_resgate)
             respostas.append(r_poup)
             regra = (
                 f"Poupança: rentabilidade oficial de cada aniversário (série 195), {n_aniv} "
@@ -322,8 +343,13 @@ def simular_renda_fixa(
             )
 
         poupanca = None
-        if indexador != "poupanca":
-            f_poup, n, r_poup = _fator_poupanca(servico, data_aplicacao, data_resgate)
+        if indexador != "poupanca" and data_aplicacao < INICIO_POUPANCA_NOVA:
+            avisos.append(
+                "Comparação com a poupança omitida: a série 195 cobre só depósitos a partir "
+                "de 04/05/2012 (regra nova)."
+            )
+        elif indexador != "poupanca":
+            f_poup, n, r_poup = fator_poupanca(servico, data_aplicacao, data_resgate)
             respostas.append(r_poup)
             valor_poup = _q(valor * f_poup, _CENTAVO)
             poupanca = ComparacaoPoupanca(

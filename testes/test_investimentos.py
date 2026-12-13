@@ -177,3 +177,28 @@ def test_equivalente_ao_ano_faz_gross_up_no_periodo() -> None:
     assert r.taxa_equivalente == Decimal("12.1212")
     estimado = taxa_equivalente(Decimal("10"), "ao_ano", 365, "isento_para_tributado")
     assert estimado.dias_uteis == 252 and any("estimados" in a for a in estimado.avisos)
+
+
+def test_regra_da_poupanca_bate_com_a_serie_oficial_195() -> None:
+    """0,5% a.m. + TR (meta Selic acima de 8,5%) reproduz a série 195 com a TR da 226.
+
+    Cada data de aniversário usa a TR do período que termina no mesmo dia do mês seguinte.
+    """
+    from mcp_sgs.nucleo.investimentos import rendimento_poupanca
+    from testes.test_referencias import carregar
+
+    tr = {(o.data, o.data_fim): o.valor for o in carregar("sgs-226-2026-12.json")}
+    poup = carregar("sgs-195-2026-12.json")
+    assert len(poup) == 4
+    for o in poup:
+        taxa_tr = tr[(o.data, o.data_fim)]
+        assert taxa_tr is not None and o.valor is not None
+        # Qualquer meta acima de 8,5% a.a. dá a mesma remuneração adicional de 0,5% a.m.
+        assert rendimento_poupanca(Decimal("9"), taxa_tr) == o.valor, o.data
+
+
+def test_regra_da_poupanca_com_meta_ate_8_5() -> None:
+    from mcp_sgs.nucleo.investimentos import rendimento_poupanca
+
+    # Meta 6% a.a., TR zero: 70% x 6 = 4,2% a.a. -> (1,042)^(1/12) - 1 = 0,3434...% a.m.
+    assert rendimento_poupanca(Decimal("6"), Decimal("0")) == Decimal("0.3434")

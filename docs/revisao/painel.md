@@ -3,7 +3,7 @@
 <!-- Gerado por scripts/gerar_fichas.py. Não edite à mão. -->
 
 Situação calculada em 13/12/2026 (data da última verificação automática).
-Revisadas: **0** · verificadas automaticamente: **0** · pendentes: **29** · total: 29.
+Revisadas: **0** · verificadas automaticamente: **0** · pendentes: **30** · total: 30.
 
 Como revisar: [README.md](README.md).
 
@@ -25,6 +25,7 @@ Como revisar: [README.md](README.md).
 | [12](fichas/12.md) | Taxa de juros - CDI (taxa diária) | pendente | 4 item(ns) a levantar | - | - |
 | [4391](fichas/4391.md) | Taxa de juros - CDI acumulado no mês | pendente | 4 item(ns) a levantar | - | - |
 | [195](fichas/195.md) | Depósitos de poupança (a partir de 04/05/2012) - rentabilidade no período | pendente | 2 item(ns) a levantar | - | - |
+| [226](fichas/226.md) | Taxa Referencial (TR) - por período | pendente | 2 item(ns) a levantar | - | - |
 | [20714](fichas/20714.md) | Taxa média de juros das operações de crédito - total | pendente | 3 item(ns) a levantar | - | - |
 | [20539](fichas/20539.md) | Saldo da carteira de crédito - total | pendente | 3 item(ns) a levantar | - | - |
 | [21082](fichas/21082.md) | Inadimplência da carteira de crédito - total | pendente | 3 item(ns) a levantar | - | - |

@@ -324,8 +324,8 @@ def criar_servidor(
         indice: Annotated[
             IndiceCorrecao,
             Field(
-                description="ipca, ipca_15, inpc, igpm, igpdi (índices de preços, mensais) ou "
-                "selic, cdi (taxas diárias)."
+                description="ipca, ipca_15, inpc, igpm, igpdi (índices de preços, mensais), "
+                "selic, cdi (taxas diárias) ou poupanca (aniversários mensais, desde 05/2012)."
             ),
         ],
         data_inicial: Annotated[
@@ -341,8 +341,8 @@ def criar_servidor(
         ] = None,
     ) -> RespostaCorrecao:
         """Corrige um valor em reais entre duas datas por um índice de preços (IPCA,
-        IPCA-15, INPC, IGP-M, IGP-DI) ou pela Selic ou CDI, no estilo da Calculadora do
-        Cidadão, e devolve valor corrigido, fator, variação, a regra de datas usada e a
+        IPCA-15, INPC, IGP-M, IGP-DI), pela Selic, CDI ou poupança, no estilo da
+        Calculadora do Cidadão, e devolve valor corrigido, fator, variação, a regra de datas usada e a
         fonte.
 
         Use para "quanto valem hoje R$ 1.000 de 2015", reajuste de aluguel pelo IGP-M
