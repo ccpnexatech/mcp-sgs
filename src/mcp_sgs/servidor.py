@@ -41,7 +41,23 @@ from mcp_sgs.nucleo.analises import (
 from mcp_sgs.nucleo.analises import listar_transformacoes as _listar_transformacoes
 from mcp_sgs.nucleo.cache import CacheEmDisco, FonteComCache
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
+from mcp_sgs.nucleo.copom import (
+    HistoricoCopom,
+    PainelMercado,
+    ProximosEventos,
+    TipoEvento,
+)
+from mcp_sgs.nucleo.copom import historico_copom as _historico
+from mcp_sgs.nucleo.copom import painel_mercado as _painel
+from mcp_sgs.nucleo.copom import proximos_eventos as _proximos
 from mcp_sgs.nucleo.fonte import ErroFonte, Fonte, PeriodoInvalido
+from mcp_sgs.nucleo.investimentos import (
+    Indexador,
+    SimulacaoRendaFixa,
+    TaxaEquivalente,
+)
+from mcp_sgs.nucleo.investimentos import simular_renda_fixa as _simular
+from mcp_sgs.nucleo.investimentos import taxa_equivalente as _equivalente
 from mcp_sgs.nucleo.juro_real_ex_ante import RespostaJuroRealExAnte
 from mcp_sgs.nucleo.juro_real_ex_ante import calcular_juro_real_ex_ante as _calcular_ex_ante
 from mcp_sgs.nucleo.lacunas import RegistroLacunas, TipoLacuna
@@ -55,7 +71,10 @@ Regras para o assistente:
 1. Nunca responda valores de séries econômicas de memória. Busque com obter_serie.
 2. Não faça contas com os valores: peça a transformação pronta (listar_transformacoes
    mostra todas), compare com comparar_series, resuma com resumir_serie e corrija
-   valores com corrigir_valor.
+   valores com corrigir_valor. Para investimentos, use simular_renda_fixa (líquido de
+   IR e IOF, contra poupança e IPCA) e taxa_equivalente (LCI/LCA x CDB); repasse que é
+   cálculo educativo, não recomendação. Para o dia a dia use painel_mercado,
+   historico_copom e proximos_eventos (agenda curada; não chute datas do Copom).
 3. Cite a fonte usando o campo como_citar e a data da consulta.
 4. Repasse os avisos da resposta: nível da revisão metodológica, quebras de série no
    período, série revisável pela fonte e série oficial equivalente.
@@ -325,8 +344,8 @@ def criar_servidor(
         indice: Annotated[
             IndiceCorrecao,
             Field(
-                description="ipca, ipca_15, inpc, igpm, igpdi (índices de preços, mensais) ou "
-                "selic, cdi (taxas diárias)."
+                description="ipca, ipca_15, inpc, igpm, igpdi (índices de preços, mensais), "
+                "selic, cdi (taxas diárias) ou poupanca (aniversários mensais, desde 05/2012)."
             ),
         ],
         data_inicial: Annotated[
@@ -342,9 +361,9 @@ def criar_servidor(
         ] = None,
     ) -> RespostaCorrecao:
         """Corrige um valor em reais entre duas datas por um índice de preços (IPCA,
-        IPCA-15, INPC, IGP-M, IGP-DI) ou pela Selic ou CDI, no estilo da Calculadora do
-        Cidadão, e devolve valor corrigido, fator, variação, a regra de datas usada e a
-        fonte.
+        IPCA-15, INPC, IGP-M, IGP-DI), pela Selic, CDI ou poupança, no estilo da
+        Calculadora do Cidadão, e devolve valor corrigido, fator, variação, a regra de
+        datas usada e a fonte.
 
         Use para "quanto valem hoje R$ 1.000 de 2015", reajuste de aluguel pelo IGP-M
         ou atualização de dívida. Índices de preços: do mês inicial ao final, os dois
@@ -357,6 +376,168 @@ def criar_servidor(
             return corrigir(servico, exato, indice, data_inicial, data_final)
         except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
             raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Simular renda fixa no histórico", annotations=so_leitura)
+    def simular_renda_fixa(
+        valor: Annotated[
+            float, Field(gt=0, le=1e12, description="Valor aplicado em reais, ex.: 10000.")
+        ],
+        indexador: Annotated[
+            Indexador,
+            Field(
+                description="cdi (CDB, LC, LCI, LCA pós), selic (Tesouro Selic), prefixado, "
+                "ipca (IPCA + juro real) ou poupanca."
+            ),
+        ],
+        data_aplicacao: Annotated[
+            date, Field(description="Data da aplicação (AAAA-MM-DD), a partir de 1994-07-01.")
+        ],
+        data_resgate: Annotated[
+            date | None,
+            Field(description="Data do resgate (AAAA-MM-DD). Padrão e máximo: hoje."),
+        ] = None,
+        taxa: Annotated[
+            float | None,
+            Field(
+                ge=0,
+                le=1000,
+                description="cdi/selic: % do indexador (padrão 100, ex.: 110). prefixado: % "
+                "a.a. ipca: juro real % a.a. somado ao IPCA. poupanca: ignore.",
+            ),
+        ] = None,
+        isento_ir: Annotated[
+            bool,
+            Field(description="true para LCI e LCA de pessoa física (isentas de IR)."),
+        ] = False,
+    ) -> SimulacaoRendaFixa:
+        """Simula quanto uma aplicação de renda fixa rendeu de verdade entre duas datas
+        passadas, com dados oficiais do SGS: valor bruto, IOF, IR pela tabela regressiva,
+        valor líquido, rentabilidade líquida ao ano e real (descontado o IPCA) e a
+        comparação com a poupança no mesmo período.
+
+        Use para "quanto rendeu um CDB de 110% do CDI desde 2024", "LCI de 90% do CDI ou
+        poupança" ou "Tesouro Selic no último ano". É histórico: não projeta o futuro
+        nem recomenda produto. Alíquotas vêm de catalogo/tributacao.yaml, com lei e
+        vigência; a resposta traz a regra de datas usada. Repasse os avisos ao usuário,
+        inclusive o de que não é recomendação. Só leitura, com cache local."""
+        try:
+            return _simular(
+                servico,
+                Decimal(repr(valor)),
+                indexador,
+                data_aplicacao,
+                data_resgate,
+                None if taxa is None else Decimal(repr(taxa)),
+                isento_ir,
+            )
+        except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(
+        title="Taxa equivalente entre isento e tributado",
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    def taxa_equivalente(
+        taxa: Annotated[
+            float,
+            Field(
+                gt=0, le=1000, description="Taxa a converter, ex.: 90 (% do CDI) ou 12 (% a.a.)."
+            ),
+        ],
+        forma: Annotated[
+            Literal["percentual_cdi", "ao_ano"],
+            Field(description="percentual_cdi (ex.: 90% do CDI) ou ao_ano (% a.a. prefixado)."),
+        ],
+        prazo_dias: Annotated[
+            int,
+            Field(gt=0, le=20000, description="Prazo em dias corridos; define a faixa de IR."),
+        ],
+        sentido: Annotated[
+            Literal["isento_para_tributado", "tributado_para_isento"],
+            Field(
+                description="isento_para_tributado: quanto um CDB precisa pagar para empatar "
+                "com a LCI/LCA; tributado_para_isento: o contrário."
+            ),
+        ],
+        dias_uteis: Annotated[
+            int | None,
+            Field(gt=0, description="Só para ao_ano: dias úteis do prazo. Padrão: estimado."),
+        ] = None,
+    ) -> TaxaEquivalente:
+        """Converte a taxa de um título isento de IR (LCI, LCA) na taxa equivalente de um
+        tributado (CDB, LC, Tesouro) para o mesmo prazo, ou o contrário, pela alíquota
+        da tabela regressiva. Ex.: LCI a 90% do CDI em 200 dias equivale a CDB a 112,5%.
+
+        Use antes de comparar ofertas com tributação diferente; não faça a conta de
+        cabeça. Não consulta a API do Banco Central. Considera só o IR (não IOF, FGC,
+        liquidez nem risco do emissor) e não é recomendação de investimento; repasse os
+        avisos, inclusive mudanças de lei pendentes."""
+        try:
+            return _equivalente(Decimal(repr(taxa)), forma, prazo_dias, sentido, dias_uteis)
+        except PeriodoInvalido as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Painel de mercado do dia", annotations=so_leitura)
+    def painel_mercado(
+        data: Annotated[
+            date | None,
+            Field(
+                description="Data de referência (AAAA-MM-DD): último valor publicado até ela. "
+                "null = hoje."
+            ),
+        ],
+    ) -> PainelMercado:
+        """Devolve numa só chamada o último valor oficial de meta Selic, Selic efetiva, CDI
+        ao ano, IPCA do mês e em 12 meses, juro real ex-post em 12 meses e dólar, cada
+        um com a própria data, mais a próxima reunião do Copom da agenda curada.
+
+        Use para boletins diários e perguntas do tipo "como está o mercado hoje"; para
+        a história de um indicador use resumir_serie ou obter_serie. Índices mensais
+        têm data semanas atrás: repasse a data de cada item e os avisos. Só leitura,
+        com cache local."""
+        return _painel(servico, data)
+
+    @servidor.tool(title="Histórico de decisões do Copom", annotations=so_leitura)
+    def historico_copom(
+        data_inicial: Annotated[
+            date | None,
+            Field(description="Início (AAAA-MM-DD). null = 3 anos atrás."),
+        ],
+        data_final: Annotated[
+            date | None, Field(description="Fim (AAAA-MM-DD). Padrão: hoje.")
+        ] = None,
+    ) -> HistoricoCopom:
+        """Lista as decisões do Copom sobre a meta Selic no período (alta, corte ou
+        manutenção, em pontos-base), a meta atual e desde quando vale, o ciclo atual e
+        a próxima reunião, derivados da série oficial 432.
+
+        Use para "quantos cortes no ciclo", "desde quando a Selic está em X" ou "o que
+        o Copom decidiu na última reunião". Manutenções só aparecem para reuniões da
+        agenda curada (2026 em diante); antes disso só as mudanças. Não prevê a próxima
+        decisão. Só leitura, com cache local; repasse os avisos."""
+        try:
+            return _historico(servico, data_inicial, data_final)
+        except (ErroFonte, PeriodoInvalido) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(
+        title="Próximos eventos da agenda",
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    def proximos_eventos(
+        tipo: Annotated[
+            TipoEvento | None,
+            Field(description="copom, ipca ou ipca_15; null = todos os tipos."),
+        ],
+        limite: Annotated[int, Field(ge=1, le=20, description="Máximo de eventos (1 a 20).")] = 5,
+    ) -> ProximosEventos:
+        """Próximas datas da agenda curada (reuniões do Copom 2026 e 2027), com a fonte de
+        cada data. Responde "quando é o próximo Copom" sem chutar.
+
+        Não consulta a API do Banco Central: lê um arquivo revisado à mão, que não prevê
+        reuniões extraordinárias. Datas de IPCA e IPCA-15 ainda não estão na agenda;
+        a resposta avisa quando faltar algo."""
+        return _proximos(servico.hoje(), tipo, limite)
 
     @servidor.tool(
         title="Reportar lacuna",

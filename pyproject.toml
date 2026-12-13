@@ -43,6 +43,8 @@ packages = ["src/mcp_sgs"]
 [tool.hatch.build.targets.wheel.force-include]
 "catalogo/sgs.yaml" = "mcp_sgs/catalogo/sgs.yaml"
 "catalogo/verificacao.json" = "mcp_sgs/catalogo/verificacao.json"
+"catalogo/tributacao.yaml" = "mcp_sgs/catalogo/tributacao.yaml"
+"catalogo/agenda.yaml" = "mcp_sgs/catalogo/agenda.yaml"
 
 [tool.ruff]
 line-length = 100
