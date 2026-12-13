@@ -38,6 +38,7 @@ from mcp_sgs.nucleo.fonte import ErroFonte, Fonte, PeriodoInvalido
 from mcp_sgs.nucleo.lacunas import RegistroLacunas, TipoLacuna
 from mcp_sgs.nucleo.servico import MetadadosSerie, RespostaSerie, ServicoSeries
 from mcp_sgs.nucleo.transformacoes import REGISTRO, ErroTransformacao
+from mcp_sgs.prompts import registrar_prompts
 
 INSTRUCOES = """\
 Servidor de séries oficiais do Banco Central do Brasil (SGS).
@@ -49,6 +50,8 @@ Regras para o assistente:
 3. Cite a fonte usando o campo como_citar e a data da consulta.
 4. Leia e repasse os avisos da resposta (revisão pendente, série oficial equivalente).
 5. Se faltar série ou transformação, use reportar_lacuna (só grava se o usuário ativou).
+6. Há prompts prontos por público (checar_afirmacao, corrigir_valor_por_indice,
+   panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito).
 """
 
 _DESCRICAO_TRANSFORMACOES = "; ".join(f"{t.nome}: {t.descricao}" for t in REGISTRO.values())
@@ -84,6 +87,7 @@ def criar_servidor(
         instructions=INSTRUCOES,
         version=__version__,
     )
+    registrar_prompts(servidor)
     so_leitura = ToolAnnotations(read_only_hint=True, open_world_hint=True, idempotent_hint=True)
 
     @servidor.tool(
