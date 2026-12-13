@@ -8,12 +8,20 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from mcp_sgs.nucleo.catalogo import Catalogo, Periodicidade, Serie
+from mcp_sgs.nucleo.catalogo import Catalogo, Metodologia, Periodicidade, Serie
 from mcp_sgs.nucleo.fonte import Fonte, Observacao, PeriodoInvalido, Proveniencia
+from mcp_sgs.nucleo.revisao import (
+    NivelRevisao,
+    SituacaoRevisao,
+    Verificacao,
+    avaliar,
+    avisos_metodologicos,
+    url_metadados,
+    verificacao_padrao,
+)
 from mcp_sgs.nucleo.transformacoes import (
     ErroTransformacao,
     TipoValor,
@@ -23,10 +31,6 @@ from mcp_sgs.nucleo.transformacoes import (
 
 MAX_OBSERVACOES = 5000
 DEFLATOR_PADRAO = 433
-AVISO_REVISAO = (
-    "Metadados do catálogo ainda sem revisão metodológica; confira unidade e notas "
-    "na página da série no SGS antes de publicar."
-)
 AVISO_FORA_DO_CATALOGO = (
     "Série fora do catálogo curado: nome, unidade e periodicidade não foram revisados. "
     "Transformações não estão disponíveis para ela."
@@ -54,9 +58,17 @@ class MetadadosSerie(BaseModel):
     notas: str
     transformacoes_permitidas: list[str]
     equivalentes_oficiais: dict[str, int]
-    revisao_metodologica: Literal["pendente", "revisada"]
+    revisao_metodologica: NivelRevisao = Field(
+        description="pendente | verificada_automaticamente | revisada (por humano)."
+    )
     revisado_por: str | None
     url_metadados: str
+    metodologia: Metodologia = Field(
+        description="Ficha metodológica: documentação, quebras, revisões, divulgação."
+    )
+    revisao: SituacaoRevisao = Field(
+        description="Detalhe da revisão: checagens automáticas e o que falta conferir."
+    )
 
 
 class RespostaSerie(BaseModel):
@@ -75,14 +87,8 @@ class RespostaSerie(BaseModel):
     como_citar: str
 
 
-def url_metadados(codigo: int) -> str:
-    return (
-        "https://www3.bcb.gov.br/sgspub/consultarmetadados/consultarMetadadosSeries.do"
-        f"?method=consultarMetadadosSeriesInternet&hdOidSerieMetadados={codigo}"
-    )
-
-
-def metadados(serie: Serie) -> MetadadosSerie:
+def metadados(serie: Serie, verificacao: Verificacao, hoje: date) -> MetadadosSerie:
+    situacao = avaliar(serie, verificacao, hoje)
     return MetadadosSerie(
         codigo=serie.codigo,
         nome=serie.nome,
@@ -94,10 +100,19 @@ def metadados(serie: Serie) -> MetadadosSerie:
         notas=serie.notas,
         transformacoes_permitidas=serie.transformacoes_permitidas(),
         equivalentes_oficiais=dict(serie.equivalentes),
-        revisao_metodologica=serie.revisao.status,
-        revisado_por=serie.revisao.por,
+        revisao_metodologica=situacao.nivel,
+        revisado_por=situacao.revisado_por,
         url_metadados=url_metadados(serie.codigo),
+        metodologia=serie.metodologia,
+        revisao=situacao,
     )
+
+
+def _produtor(serie: Serie | None) -> str:
+    """Quem produz o dado vem antes do SGS na citação (ex.: "IBGE, via ")."""
+    if serie is None or serie.fonte_primaria.startswith("BCB"):
+        return ""
+    return f"{serie.fonte_primaria}, via "
 
 
 def _menos_meses(dia: date, meses: int) -> date:
@@ -132,21 +147,24 @@ class ServicoSeries:
         fonte: Fonte,
         catalogo: Catalogo,
         hoje: Callable[[], date] = lambda: datetime.now(UTC).date(),
+        verificacao: Verificacao | None = None,
     ) -> None:
         self._fonte = fonte
         self._catalogo = catalogo
         self._hoje = hoje
+        self._verificacao = verificacao if verificacao is not None else verificacao_padrao()
 
     @property
     def catalogo(self) -> Catalogo:
         return self._catalogo
 
     def buscar(self, termo: str, limite: int = 10) -> list[MetadadosSerie]:
-        return [metadados(s) for s in self._catalogo.buscar(termo, limite)]
+        hoje = self._hoje()
+        return [metadados(s, self._verificacao, hoje) for s in self._catalogo.buscar(termo, limite)]
 
     def descrever(self, codigo: int) -> MetadadosSerie | None:
         serie = self._catalogo.por_codigo(codigo)
-        return None if serie is None else metadados(serie)
+        return None if serie is None else metadados(serie, self._verificacao, self._hoje())
 
     def obter(
         self,
@@ -169,8 +187,8 @@ class ServicoSeries:
             avisos.append(AVISO_FORA_DO_CATALOGO)
             if transformacao:
                 raise ErroTransformacao(AVISO_FORA_DO_CATALOGO)
-        elif serie.revisao.status == "pendente":
-            avisos.append(AVISO_REVISAO)
+        else:
+            avisos.extend(avisos_metodologicos(serie, inicio, fim, hoje, self._verificacao))
 
         if transformacao is None:
             resultado = self._fonte.obter(codigo, inicio, fim)
@@ -212,7 +230,7 @@ class ServicoSeries:
             proveniencia=proveniencias,
             avisos=avisos,
             como_citar=(
-                f"Banco Central do Brasil, SGS, série {codigo} ({nome}). "
+                f"{_produtor(serie)}Banco Central do Brasil, SGS, série {codigo} ({nome}). "
                 f"Consultado em {proveniencias[0].consultado_em:%d/%m/%Y}. Licença ODbL."
             ),
         )
