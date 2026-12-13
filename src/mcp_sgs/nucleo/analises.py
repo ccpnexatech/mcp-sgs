@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mcp_sgs.nucleo.catalogo import Periodicidade, Serie
 from mcp_sgs.nucleo.fonte import PeriodoInvalido, Proveniencia
+from mcp_sgs.nucleo.investimentos import INICIO_POUPANCA_NOVA, fator_poupanca
 from mcp_sgs.nucleo.servico import DEFLATOR_PADRAO, Ponto, RespostaSerie, ServicoSeries
 from mcp_sgs.nucleo.transformacoes import REGISTRO, ErroTransformacao, TipoValor
 
@@ -444,7 +445,7 @@ def resumir(
 
 # ------------------------------------------------------------------- corrigir_valor
 
-IndiceCorrecao = Literal["ipca", "ipca_15", "inpc", "igpm", "igpdi", "selic", "cdi"]
+IndiceCorrecao = Literal["ipca", "ipca_15", "inpc", "igpm", "igpdi", "selic", "cdi", "poupanca"]
 
 INDICES: dict[str, tuple[int, str]] = {
     "ipca": (433, "mensal"),
@@ -454,6 +455,7 @@ INDICES: dict[str, tuple[int, str]] = {
     "igpdi": (190, "mensal"),
     "selic": (11, "diaria"),
     "cdi": (12, "diaria"),
+    "poupanca": (195, "poupanca"),
 }
 MAX_DIAS_CORRECAO = 12000
 
@@ -461,6 +463,11 @@ REGRA_MENSAL = (
     "Índice de preços: entram as variações de todos os meses do mês inicial ao mês final, "
     "os dois inclusive (mesma regra da Calculadora do Cidadão do BCB). Para corrigir por um "
     "único mês, use o mesmo mês nas duas datas."
+)
+REGRA_POUPANCA = (
+    "Poupança: encadeia a rentabilidade oficial de cada aniversário mensal (série 195) da "
+    "data inicial até a final; dias depois do último aniversário não rendem. Depósitos nos "
+    "dias 29 a 31 fazem aniversário no dia 1. Só depósitos a partir de 04/05/2012."
 )
 REGRA_DIARIA = (
     "Taxa diária: entram as taxas de cada dia útil d com data_inicial <= d < data_final, "
@@ -525,6 +532,8 @@ def corrigir(
 
     primeiro: date | None
     ultimo_p: date | None
+    fator_pronto: Decimal | None = None
+    n_aniv = 0
     if tipo == "mensal":
         ini, fim = _mes(data_inicial), _mes(data_final)
         r = servico.obter(codigo, ini, fim)
@@ -547,6 +556,17 @@ def corrigir(
         regra = REGRA_MENSAL
         formula = "valor x prod(1 + r_m / 100), m = mês inicial .. mês final"
         primeiro, ultimo_p = meses[0], meses[-1]
+    elif tipo == "poupanca":
+        if data_inicial < INICIO_POUPANCA_NOVA:
+            raise PeriodoInvalido(
+                "A série 195 cobre só a poupança nova, com depósitos a partir de 04/05/2012."
+            )
+        fator_pronto, n_aniv, r = fator_poupanca(servico, data_inicial, data_final)
+        taxas = []
+        regra = REGRA_POUPANCA
+        formula = "valor x prod(1 + r_a / 100), a = aniversários completos no período"
+        primeiro = data_inicial if n_aniv else None
+        ultimo_p = None
     else:
         if data_final == data_inicial:
             r = servico.obter(codigo, data_inicial, data_inicial)
@@ -586,7 +606,7 @@ def corrigir(
     avisos.append(AVISO_REFERENCIA)
 
     with localcontext(_CONTEXTO):
-        fator = _UM
+        fator = _UM if fator_pronto is None else fator_pronto
         for t in taxas:
             assert t is not None  # noqa: S101
             fator *= _UM + t / _CEM
@@ -603,7 +623,7 @@ def corrigir(
         variacao_percentual=variacao,
         data_inicial=data_inicial,
         data_final=data_final,
-        periodos_usados=len(taxas),
+        periodos_usados=n_aniv if tipo == "poupanca" else len(taxas),
         primeiro_periodo=primeiro,
         ultimo_periodo=ultimo_p,
         regra=regra,

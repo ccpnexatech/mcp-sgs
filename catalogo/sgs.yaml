@@ -311,6 +311,22 @@ series:
           fonte: "https://planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12703.htm"
     revisao: {status: pendente, por: null}
 
+  - codigo: 226
+    nome: "Taxa Referencial (TR) - por período"
+    unidade: "% no período"
+    periodicidade: diaria
+    tipo_valor: outro
+    fonte_primaria: BCB
+    tema: juros
+    termos: [tr, taxa referencial, remuneração básica da poupança, correção do fgts]
+    notas: >-
+      Cada data é o início de um período de um mês; o valor vale até a data final
+      informada (data_fim). Remuneração básica da poupança e do FGTS.
+    metodologia:
+      revisavel: false
+      divulgacao: "Diária, por data de início do período."
+    revisao: {status: pendente, por: null}
+
   - codigo: 20714
     nome: "Taxa média de juros das operações de crédito - total"
     unidade: "% a.a."

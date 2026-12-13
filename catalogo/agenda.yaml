@@ -1,0 +1,29 @@
+# Agenda curada de eventos (ADR 0017). Revisada à mão a cada ano.
+#
+# Só datas com fonte. "data" é o dia da decisão (segundo dia da reunião do Copom;
+# comunicado a partir das 18h30). Datas de divulgação do IPCA e do IPCA-15 entram
+# quando o calendário oficial do IBGE for conferido.
+
+versao: 1
+
+eventos:
+  # Copom 2026: calendário divulgado pelo BCB em junho de 2025; datas conferidas nas atas.
+  - {data: 2026-01-28, tipo: copom, descricao: "Reunião do Copom (27 e 28/01/2026)", fonte_url: "https://www.bcb.gov.br/content/copom/atascopom/Copom276-not20260128276.pdf"}
+  - {data: 2026-03-18, tipo: copom, descricao: "Reunião do Copom (17 e 18/03/2026)", fonte_url: "https://borainvestir.b3.com.br/noticias/copom-tera-8-reunioes-em-2026-veja-calendario-e-projecao-para-a-selic/"}
+  - {data: 2026-04-29, tipo: copom, descricao: "Reunião do Copom (28 e 29/04/2026)", fonte_url: "https://www.bcb.gov.br/content/copom/atascopom/Copom278-not20260429278.pdf"}
+  - {data: 2026-06-17, tipo: copom, descricao: "Reunião do Copom (16 e 17/06/2026)", fonte_url: "https://www.bcb.gov.br/content/copom/atascopom/Copom279-not20260617279.pdf"}
+  - {data: 2026-08-05, tipo: copom, descricao: "Reunião do Copom (04 e 05/08/2026)", fonte_url: "https://borainvestir.b3.com.br/noticias/copom-tera-8-reunioes-em-2026-veja-calendario-e-projecao-para-a-selic/"}
+  - {data: 2026-09-16, tipo: copom, descricao: "Reunião do Copom (15 e 16/09/2026)", fonte_url: "https://borainvestir.b3.com.br/noticias/copom-tera-8-reunioes-em-2026-veja-calendario-e-projecao-para-a-selic/"}
+  - {data: 2026-11-04, tipo: copom, descricao: "Reunião do Copom (03 e 04/11/2026)", fonte_url: "https://borainvestir.b3.com.br/noticias/copom-tera-8-reunioes-em-2026-veja-calendario-e-projecao-para-a-selic/"}
+  - {data: 2026-12-09, tipo: copom, descricao: "Reunião do Copom (08 e 09/12/2026)", fonte_url: "https://borainvestir.b3.com.br/noticias/copom-tera-8-reunioes-em-2026-veja-calendario-e-projecao-para-a-selic/"}
+  # Copom 2027: calendário divulgado pelo BCB em 23/06/2026.
+  - {data: 2027-01-27, tipo: copom, descricao: "Reunião do Copom (26 e 27/01/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-03-17, tipo: copom, descricao: "Reunião do Copom (16 e 17/03/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-04-28, tipo: copom, descricao: "Reunião do Copom (27 e 28/04/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-06-16, tipo: copom, descricao: "Reunião do Copom (15 e 16/06/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-08-04, tipo: copom, descricao: "Reunião do Copom (03 e 04/08/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-09-22, tipo: copom, descricao: "Reunião do Copom (21 e 22/09/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-10-27, tipo: copom, descricao: "Reunião do Copom (26 e 27/10/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+  - {data: 2027-12-08, tipo: copom, descricao: "Reunião do Copom (07 e 08/12/2027)", fonte_url: "https://analitica.auvp.com.br/noticias/banco-central-divulga-calendario-do-copom-para-2027-com-datas-oficiais"}
+
+revisao: {status: pendente, por: null}

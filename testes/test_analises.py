@@ -231,3 +231,20 @@ def test_obter_anualizar_usa_a_periodicidade_da_serie() -> None:
     assert r.observacoes[0].valor == Decimal("14.9000")
     assert r.unidade == "% a.a."
     assert any("1178" in a for a in r.avisos)
+
+
+def test_corrigir_pela_poupanca_conta_aniversarios() -> None:
+    inicio = date(2026, 1, 30)  # dia 30: aniversário no dia 1 do mês seguinte
+    serie = []
+    d = date(2026, 2, 1)
+    for _ in range(3):
+        fim = date(d.year + d.month // 12, d.month % 12 + 1, 1)
+        serie.append(Observacao(data=d, valor=Decimal("0.5"), data_fim=fim))
+        d = fim
+    s = servico({195: serie})
+    r = corrigir(s, Decimal("1000"), "poupanca", inicio, date(2026, 4, 15))
+    # Aniversários 01/02 -> 01/03 e 01/03 -> 01/04: 1000 x 1,005^2 = 1010,025 -> 1010,03.
+    assert r.periodos_usados == 2
+    assert r.valor_corrigido == Decimal("1010.03")
+    with pytest.raises(PeriodoInvalido, match="04/05/2012"):
+        corrigir(s, Decimal("1000"), "poupanca", date(2010, 1, 1), date(2026, 1, 1))

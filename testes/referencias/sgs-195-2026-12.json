@@ -1,0 +1,29 @@
+{
+  "codigo": 195,
+  "nome": "Poupança (a partir de 04/05/2012) - rentabilidade no período (%)",
+  "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.195/dados?formato=json&dataInicial=01/12/2026&dataFinal=04/12/2026",
+  "consultado_em": "2026-12-08T09:37:00Z",
+  "observacao": "Resposta da API do SGS copiada sem alteração (consulta com dataFinal=08/12/2026 servida em 08/12/2026, quando a série ia até 04/12/2026; a URL abaixo devolve a mesma lista). Usada para conferir a regra da poupança contra a série oficial.",
+  "dados": [
+    {
+      "data": "01/12/2026",
+      "dataFim": "01/01/2027",
+      "valor": "0.6714"
+    },
+    {
+      "data": "02/12/2026",
+      "dataFim": "02/01/2027",
+      "valor": "0.6696"
+    },
+    {
+      "data": "03/12/2026",
+      "dataFim": "03/01/2027",
+      "valor": "0.6395"
+    },
+    {
+      "data": "04/12/2026",
+      "dataFim": "04/01/2027",
+      "valor": "0.6103"
+    }
+  ]
+}
