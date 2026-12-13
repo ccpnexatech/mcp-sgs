@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+## [0.2.0] - 2026-12-13
+
+Release no GitHub, ainda sem publicação no PyPI. Vêm ligadas por padrão 13 ferramentas, todas sobre o SGS. Focus, SIDRA e Tesouro Direto continuam atrás de `MCP_SGS_FOCUS=1`, `MCP_SGS_SIDRA=1` e `MCP_SGS_TESOURO=1`. Nenhuma série do catálogo está marcada como `revisada` ainda.
+
 ### Adicionado
 
 - Com `MCP_SGS_TESOURO=1`: `obter_tesouro_direto`, taxas e preços de compra e de venda dos títulos do Tesouro Direto por dia, do arquivo oficial do Tesouro Transparente (licença ODbL), com cópia em cache por 12 horas. Domínio novo `www.tesourotransparente.gov.br`. ADR 0016.
