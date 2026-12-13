@@ -11,7 +11,7 @@ Obrigado pelo interesse. As maiores ajudas agora são: revisar metodologicamente
 
 ## O que um PR precisa para entrar
 
-- CI verde.
+- CI verde, incluindo o `tdqs lint` das descrições das ferramentas (ADR 0010).
 - Revisão metodológica, se mexer em `catalogo/` ou em notas metodológicas.
 - ADR em `docs/decisoes/` para nova fonte, novo domínio de rede ou nova regra.
 - Aprovação final do mantenedor.

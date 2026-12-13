@@ -10,6 +10,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ### Adicionado
 
+- Etapa de CI que roda o `tdqs lint` (Tool Definition Quality Score) sobre todas as ferramentas e falha em qualquer aviso; descrições dos parâmetros `limite` e `codigo_serie`.
 - `glama.json` registrando o mantenedor da listagem no Glama.
 
 ## [0.1.0] - não publicada

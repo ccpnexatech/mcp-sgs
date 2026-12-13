@@ -85,7 +85,9 @@ def criar_servidor(
                 description="Termo em português, ex.: 'inflação', 'selic', 'desemprego'.",
             ),
         ],
-        limite: Annotated[int, Field(ge=1, le=10)] = 10,
+        limite: Annotated[
+            int, Field(ge=1, le=10, description="Máximo de séries devolvidas (1 a 10).")
+        ] = 10,
     ) -> ResultadoBusca:
         """Procura até 10 séries no catálogo curado a partir de um termo em português."""
         series = servico.buscar(termo, limite)
@@ -169,7 +171,9 @@ def criar_servidor(
     )
     def reportar_lacuna(
         tipo: Annotated[TipoLacuna, Field(description="Categoria do problema.")],
-        codigo_serie: Annotated[int | None, Field(gt=0)] = None,
+        codigo_serie: Annotated[
+            int | None, Field(gt=0, description="Código SGS envolvido, se houver.")
+        ] = None,
         transformacao: Annotated[
             str | None, Field(max_length=40, description="Nome curto, ex.: media_movel.")
         ] = None,
