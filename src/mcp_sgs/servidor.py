@@ -107,8 +107,13 @@ def criar_servidor(
     def descrever_serie(
         codigo: Annotated[int, Field(gt=0, description="Código da série no SGS.")],
     ) -> MetadadosSerie:
-        """Devolve os metadados curados da série: unidade, periodicidade, notas e
-        transformações permitidas."""
+        """Devolve os metadados curados de uma série do catálogo: nome, unidade,
+        periodicidade, notas metodológicas, status da revisão e transformações permitidas.
+
+        Use antes de obter_serie quando precisar saber a unidade ou quais transformações
+        a série aceita. Não consulta a API do Banco Central nem devolve valores; para
+        valores use obter_serie. Se o código não estiver no catálogo, retorna erro (use
+        buscar_serie para achar o código)."""
         meta = servico.descrever(codigo)
         if meta is None:
             raise ToolError(
@@ -139,9 +144,16 @@ def criar_servidor(
             int, Field(gt=0, description="Só para deflacionar: taxa mensal de inflação.")
         ] = 433,
     ) -> RespostaSerie:
-        """Busca valores oficiais no SGS, com transformação opcional feita em código
-        testado e proveniência (URL e data da consulta). Valores vêm como texto decimal
-        exato."""
+        """Busca valores oficiais de uma série no SGS do Banco Central, com
+        transformação opcional feita em código testado e proveniência (URL, data da
+        consulta e texto de citação).
+
+        Use sempre que precisar de um número: nunca responda valores de memória nem
+        faça contas com eles, peça a transformação pronta. Valores vêm como texto
+        decimal exato. Só leitura: consulta api.bcb.gov.br, divide períodos longos em
+        janelas de 10 anos e guarda o resultado em cache local por 12 horas. Séries
+        fora do catálogo são aceitas, sem transformação e com aviso. Repasse ao usuário
+        os avisos da resposta (revisão pendente, série oficial equivalente)."""
         try:
             return servico.obter(
                 codigo, data_inicial, data_final, transformacao, data_base, serie_deflatora
