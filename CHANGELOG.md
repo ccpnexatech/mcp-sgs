@@ -2,6 +2,16 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [Não publicado]
+
+### Alterado
+
+- Descrições de `descrever_serie` e `obter_serie` dizem quando usar cada ferramenta e como se comportam (cache, janelas de 10 anos, séries fora do catálogo).
+
+### Adicionado
+
+- `glama.json` registrando o mantenedor da listagem no Glama.
+
 ## [0.1.0] - não publicada
 
 ### Adicionado
