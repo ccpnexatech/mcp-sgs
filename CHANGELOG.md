@@ -4,6 +4,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+## [0.2.0] - 2026-12-13
+
+Release no GitHub, ainda sem publicação no PyPI. Vêm ligadas por padrão 13 ferramentas, todas sobre o SGS. Focus, SIDRA e Tesouro Direto continuam atrás de `MCP_SGS_FOCUS=1`, `MCP_SGS_SIDRA=1` e `MCP_SGS_TESOURO=1`. Nenhuma série do catálogo está marcada como `revisada` ainda.
+
 ### Adicionado
 
 - `painel_mercado` (meta Selic, Selic efetiva, CDI, IPCA, juro real e dólar numa chamada, cada um com data), `historico_copom` (altas, cortes e manutenções derivadas da série 432, ciclo atual) e `proximos_eventos` (agenda curada do Copom 2026 e 2027 em `catalogo/agenda.yaml`, com fonte por data). ADR 0017.
