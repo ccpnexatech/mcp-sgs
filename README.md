@@ -21,6 +21,7 @@ O número vem da API do Banco Central na hora da pergunta, nunca da memória do 
 | --- | --- | --- |
 | **Pesquisador** | "IPCA e meta Selic de 2010 a 2024 para uma regra de Taylor. Há quebra de série?" | Junta séries longas, avisa quebras e revisões, registra a data da consulta para reprodução |
 | **Consultor ou analista** | "Como está a inflação em 12 meses e o núcleo?" | Acumulados testados contra a série oficial, panorama pronto, dado separado de interpretação |
+| **Educador financeiro, assessor, investidor** | "Quanto R$ 10 mil num CDB a 100% do CDI renderam líquido em 2024, contra a poupança?" | Simulação com as taxas oficiais do período, IR e IOF, juro real e aviso de que não é recomendação |
 | **Banco (crédito, tesouraria)** | "A inadimplência subiu em 12 meses? E a taxa média?" | Séries curadas com unidade e recorte claros, comparadas à Selic |
 | **Estudante** | "Por que não posso somar o IPCA de cada mês?" | Explica o indicador com o dado real e o cálculo composto |
 | **Jornalista ou checador** | "A inflação no mandato passou de 25%?" | Acumulado entre duas datas em uma chamada e citação pronta para a matéria |
@@ -44,6 +45,9 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 | `preparar_dados_pesquisa` | Pesquisadores |
 | `explicar_indicador` | Estudantes, professores |
 | `acompanhar_credito` | Bancos, analistas de crédito |
+| `boletim_do_dia` | Educadores financeiros, assessores, criadores de conteúdo |
+| `simular_investimento` | Assessores, planejadores, investidores |
+| `explicar_para_investidor` | Educadores financeiros |
 
 ## Princípios
 
