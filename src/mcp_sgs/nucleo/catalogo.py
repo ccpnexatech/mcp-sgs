@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date
 from enum import StrEnum
 from functools import cache
 from importlib import resources
@@ -26,16 +27,95 @@ class Periodicidade(StrEnum):
 
 
 class Revisao(BaseModel):
+    """Revisão humana. Só um revisor metodológico muda ``status`` para ``revisada``."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     status: Literal["pendente", "revisada"]
     por: str | None = None
+    em: date | None = None
 
     @model_validator(mode="after")
     def _revisada_tem_revisor(self) -> Revisao:
-        if self.status == "revisada" and not self.por:
-            raise ValueError("Série revisada precisa do nome do revisor.")
+        if self.status == "revisada" and not (self.por and self.em):
+            raise ValueError("Série revisada precisa do nome do revisor e da data (por, em).")
         return self
+
+
+def _url_oficial(url: str) -> str:
+    if not url.startswith("https://"):
+        raise ValueError(f"Fonte precisa ser URL https: {url}")
+    return url
+
+
+class Quebra(BaseModel):
+    """Mudança de metodologia, base ou cobertura que afeta a comparação no tempo."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    data: date
+    descricao: str = Field(min_length=10)
+    fonte: str
+
+    @field_validator("fonte")
+    @classmethod
+    def _fonte_https(cls, valor: str) -> str:
+        return _url_oficial(valor)
+
+
+class UsoLegal(BaseModel):
+    """Uso em lei, norma ou contrato (ex.: IGP-M em aluguel)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    descricao: str = Field(min_length=10)
+    fonte: str
+
+    @field_validator("fonte")
+    @classmethod
+    def _fonte_https(cls, valor: str) -> str:
+        return _url_oficial(valor)
+
+
+class Metodologia(BaseModel):
+    """Ficha metodológica. Campo vazio ou ``None`` quer dizer "ainda não levantado"."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    documentacao: tuple[str, ...] = ()
+    revisavel: bool | None = None
+    sobre_revisoes: str = ""
+    quebras: tuple[Quebra, ...] = ()
+    quebras_levantadas: bool = False
+    divulgacao: str = ""
+    antecessora: int | None = Field(default=None, gt=0)
+    sucessora: int | None = Field(default=None, gt=0)
+    usos_legais: tuple[UsoLegal, ...] = ()
+    outras_fontes: tuple[str, ...] = ()
+
+    @field_validator("documentacao")
+    @classmethod
+    def _documentacao_https(cls, valor: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(_url_oficial(u) for u in valor)
+
+    @model_validator(mode="after")
+    def _quebras_exigem_levantamento(self) -> Metodologia:
+        if self.quebras and not self.quebras_levantadas:
+            raise ValueError("Há quebras registradas: marque quebras_levantadas: true.")
+        return self
+
+    def lacunas(self) -> list[str]:
+        """O que falta na ficha para ela estar completa (antes da revisão humana)."""
+        faltam = []
+        if not self.documentacao:
+            faltam.append("documentação oficial (nota metodológica)")
+        if self.revisavel is None:
+            faltam.append("se os valores publicados podem ser revisados")
+        if not self.quebras_levantadas:
+            faltam.append("levantamento de quebras de série")
+        if not self.divulgacao:
+            faltam.append("calendário ou defasagem de divulgação")
+        return faltam
 
 
 class Serie(BaseModel):
@@ -53,7 +133,17 @@ class Serie(BaseModel):
     termos: tuple[str, ...] = ()
     notas: str = ""
     equivalentes: dict[str, int] = Field(default_factory=dict)
+    metodologia: Metodologia = Field(default_factory=Metodologia)
     revisao: Revisao
+
+    @model_validator(mode="after")
+    def _revisada_tem_ficha_completa(self) -> Serie:
+        if self.revisao.status == "revisada" and self.metodologia.lacunas():
+            raise ValueError(
+                f"Série {self.codigo} marcada revisada com ficha incompleta: "
+                + "; ".join(self.metodologia.lacunas())
+            )
+        return self
 
     @field_validator("equivalentes")
     @classmethod
