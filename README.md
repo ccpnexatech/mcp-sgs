@@ -5,7 +5,7 @@
 
 Servidor [MCP](https://modelcontextprotocol.io) open source que dá a assistentes de IA acesso verificado às séries do **SGS** (Sistema Gerenciador de Séries Temporais) do Banco Central do Brasil.
 
-> **Situação:** versão 0.1.1 no GitHub; a 0.2.0 está em preparação para a listagem no [Glama](https://glama.ai/mcp/servers). Treze ferramentas e nove prompts funcionam via stdio sem configuração; Focus, Tesouro Direto e SIDRA são opcionais e desligados por padrão; o modo HTTP está pronto para implantar, sem instância pública. Pendências: revisão metodológica assinada por economista, rodar a bateria do portão da fase 1 e hospedagem.
+> **Situação:** versão 0.2.0 no GitHub e na listagem do [Glama](https://glama.ai/mcp/servers/ccpnexatech/mcp-sgs). Treze ferramentas e nove prompts funcionam via stdio sem configuração; Focus, Tesouro Direto e SIDRA são opcionais e desligados por padrão; o modo HTTP está pronto para implantar, sem instância pública. Pendências: revisão metodológica assinada por economista, rodar a bateria do portão da fase 1 e hospedagem.
 
 Pergunte em português, receba o número oficial com a fonte citada:
 
