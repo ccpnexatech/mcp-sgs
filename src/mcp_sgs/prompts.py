@@ -231,8 +231,10 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "Liste os próximos eventos com proximos_eventos, se disponível (reunião do "
                 "Copom, divulgação do IPCA e do IPCA-15). Se não houver essa ferramenta, não "
                 "informe datas de memória: diga que a agenda não está disponível.",
-                "Se o servidor tiver o Focus, traga a mediana das expectativas de IPCA e "
-                "Selic e diga que é expectativa de mercado, não dado oficial.",
+                "Se o servidor tiver o Focus, traga a mediana do IPCA 12 meses à frente "
+                "(obter_focus_inflacao_12_meses), a Selic esperada para a próxima reunião "
+                "(obter_focus_selic_copom) e o juro real ex-ante (calcular_juro_real_ex_ante), "
+                "e diga que é expectativa de mercado, não dado oficial.",
                 "Feche com 3 frases simples do que isso muda para quem investe em renda "
                 "fixa, separando dado de interpretação, e com o aviso: cálculo com dados "
                 "públicos, não é recomendação de investimento.",
@@ -266,6 +268,8 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "houver, use corrigir_valor (selic, cdi) para o bruto, diga que o líquido "
                 "não pôde ser calculado e registre a lacuna.",
                 "Para comparar LCI/LCA com CDB, use taxa_equivalente, se disponível.",
+                "Para um título do Tesouro Direto, use obter_tesouro_direto se disponível, "
+                "para a taxa de mercado na data da aplicação.",
                 "Mostre uma tabela por produto: valor bruto, imposto, valor líquido, "
                 "rentabilidade líquida em % e quanto rendeu acima da inflação (IPCA do "
                 "mesmo período, calculado pelo servidor).",
@@ -296,7 +300,8 @@ def registrar_prompts(servidor: MCPServer) -> None:
                 "explicação.",
                 "Monte um exemplo com dados oficiais: escolha as séries com buscar_serie e "
                 "calcule com as ferramentas do servidor (simular_renda_fixa, "
-                "taxa_equivalente, historico_copom ou comparar_series, se disponíveis).",
+                "taxa_equivalente, historico_copom, comparar_series ou, para juro real "
+                "esperado, calcular_juro_real_ex_ante, se disponíveis).",
                 "Mostre o exemplo em uma tabela curta e diga o que o número ensina.",
                 "Aponte o erro comum sobre o conceito (ex.: somar taxas mensais, comparar "
                 "LCI com CDB sem descontar o IR).",

@@ -105,7 +105,9 @@ Todos os roteiros repetem as mesmas regras: nenhum número de memória, nenhuma 
 >
 > Fonte: Banco Central do Brasil, SGS, séries 12 (CDI), 195 (poupança) e 433 (IPCA, produzido pelo IBGE). Consultado em ‹dd/mm/aaaa›. Licença ODbL.
 
-**Ainda falta:** juro real ex-ante e Focus por reunião do Copom, e taxas do Tesouro Direto (IPCA+ e prefixado de mercado), em construção numa frente própria.
+**Com o Focus ligado** (`MCP_SGS_FOCUS=1`): `obter_focus_selic_copom` mostra o que o mercado espera para a próxima reunião, `obter_focus_inflacao_12_meses` a inflação esperada e `calcular_juro_real_ex_ante` o juro real esperado (aproximação, avisada na resposta). São expectativas de mercado, não dado oficial.
+
+**Ainda falta:** taxas do Tesouro Direto (IPCA+ e prefixado de mercado), em construção.
 
 ## Bancos: crédito, tesouraria e risco
 
