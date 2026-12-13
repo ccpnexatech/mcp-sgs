@@ -29,10 +29,17 @@ def test_transformacoes_coerentes_com_tipo() -> None:
     assert "acumulado_12_meses" in ipca.transformacoes_permitidas()
     assert "variacao_percentual" not in ipca.transformacoes_permitidas()
     meta = cat.por_codigo(432)
-    assert meta is not None and meta.transformacoes_permitidas() == []
+    assert meta is not None and meta.transformacoes_permitidas() == ["media_mensal", "fim_de_mes"]
+    desemprego = cat.por_codigo(24369)
+    assert desemprego is not None and desemprego.transformacoes_permitidas() == []
     selic_diaria = cat.por_codigo(11)
     assert selic_diaria is not None
     assert "acumulado_12_meses" not in selic_diaria.transformacoes_permitidas()
+    assert {"acumulado_mensal", "anualizar"} <= set(selic_diaria.transformacoes_permitidas())
+    ipca_juro = ipca.transformacoes_permitidas()
+    assert "juro_real" not in ipca_juro and "anualizar" in ipca_juro
+    selic_mes = cat.por_codigo(4390)
+    assert selic_mes is not None and "juro_real_12_meses" in selic_mes.transformacoes_permitidas()
     for serie in cat.series:
         for nome in serie.transformacoes_permitidas():
             assert serie.tipo_valor in REGISTRO[nome].tipos_aceitos

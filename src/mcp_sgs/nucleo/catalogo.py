@@ -70,6 +70,10 @@ class Serie(BaseModel):
                 continue
             if t.so_mensal and self.periodicidade != Periodicidade.MENSAL:
                 continue
+            if t.periodicidades is not None and self.periodicidade.value not in t.periodicidades:
+                continue
+            if t.temas_aceitos is not None and self.tema not in t.temas_aceitos:
+                continue
             permitidas.append(nome)
         return permitidas
 
