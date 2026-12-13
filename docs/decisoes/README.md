@@ -20,3 +20,4 @@ Toda decisão de arquitetura, fonte ou regra vira um ADR curto aqui, com: contex
 | [0010](0010-qualidade-das-descricoes-tdqs.md) | Qualidade das descrições das ferramentas na CI (TDQS lint) | proposta |
 | [0011](0011-prompts-por-publico.md) | Prompts MCP prontos por público | proposta |
 | [0012](0012-revisao-metodologica-em-tres-niveis.md) | Revisão metodológica em três níveis, com ficha por série | proposta |
+| [0013](0013-ferramentas-de-analise-e-correcao.md) | Ferramentas de análise e correção de valores | proposta |

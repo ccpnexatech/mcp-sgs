@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import os
 from datetime import date
-from typing import Annotated
+from decimal import Decimal
+from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -19,6 +20,18 @@ from mcp_sgs import __version__
 from mcp_sgs.fontes.focus import FonteFocus, IndicadorFocus, RespostaFocus
 from mcp_sgs.fontes.sgs import FonteSGS
 from mcp_sgs.fontes.sidra import FonteSidra, RespostaSidra
+from mcp_sgs.nucleo.analises import (
+    MAX_SERIES_COMPARADAS,
+    IndiceCorrecao,
+    ListaTransformacoes,
+    RespostaComparacao,
+    RespostaCorrecao,
+    ResumoSerie,
+    comparar,
+    corrigir,
+    resumir,
+)
+from mcp_sgs.nucleo.analises import listar_transformacoes as _listar_transformacoes
 from mcp_sgs.nucleo.cache import CacheEmDisco, FonteComCache
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
 from mcp_sgs.nucleo.fonte import ErroFonte, Fonte, PeriodoInvalido
@@ -31,8 +44,9 @@ INSTRUCOES = """\
 Servidor de séries oficiais do Banco Central do Brasil (SGS).
 Regras para o assistente:
 1. Nunca responda valores de séries econômicas de memória. Busque com obter_serie.
-2. Não faça contas com os valores: peça a transformação pronta em obter_serie
-   (acumulado em 12 meses, variação, número-índice, deflação).
+2. Não faça contas com os valores: peça a transformação pronta (listar_transformacoes
+   mostra todas), compare com comparar_series, resuma com resumir_serie e corrija
+   valores com corrigir_valor.
 3. Cite a fonte usando o campo como_citar e a data da consulta.
 4. Repasse os avisos da resposta: nível da revisão metodológica, quebras de série no
    período, série revisável pela fonte e série oficial equivalente.
@@ -168,6 +182,169 @@ def criar_servidor(
             return servico.obter(
                 codigo, data_inicial, data_final, transformacao, data_base, serie_deflatora
             )
+        except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(
+        title="Listar transformações disponíveis",
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    def listar_transformacoes(
+        codigo: Annotated[
+            int | None,
+            Field(
+                gt=0,
+                description="Código SGS para listar só o que a série aceita (e a série "
+                "oficial equivalente), ou null para listar todas.",
+            ),
+        ],
+    ) -> ListaTransformacoes:
+        """Lista os cálculos prontos que obter_serie, comparar_series e resumir_serie
+        aceitam em transformacao: nome, fórmula, quando usar, unidade do resultado e
+        que tipo de série aceita (ex.: acumulado_12_meses, juro_real_12_meses,
+        media_mensal, anualizar).
+
+        Use antes de pedir um cálculo quando não souber o nome exato ou se a série
+        aceita. Não consulta a API do Banco Central nem devolve valores. Com codigo,
+        indica também a série oficial que já traz o mesmo cálculo, para citar."""
+        try:
+            return _listar_transformacoes(servico, codigo)
+        except ErroTransformacao as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Comparar séries lado a lado", annotations=so_leitura)
+    def comparar_series(
+        codigos: Annotated[
+            list[int],
+            Field(
+                min_length=2,
+                max_length=MAX_SERIES_COMPARADAS,
+                description="De 2 a 5 códigos SGS, ex.: [433, 189, 188] (IPCA, IGP-M, INPC).",
+            ),
+        ],
+        data_inicial: Annotated[
+            date | None,
+            Field(description="Início (AAAA-MM-DD). Padrão: 12 meses atrás (30 dias se diária)."),
+        ] = None,
+        data_final: Annotated[date | None, Field(description="Fim (AAAA-MM-DD). Padrão: hoje.")] = (
+            None
+        ),
+        transformacoes: Annotated[
+            list[str | None] | None,
+            Field(
+                max_length=MAX_SERIES_COMPARADAS,
+                description="Opcional. Um nome (vale para todas) ou um por série, na ordem de "
+                "codigos; null = sem transformação. Ex.: ['acumulado_12_meses'] ou "
+                "[null, 'media_mensal']. Veja listar_transformacoes.",
+            ),
+        ] = None,
+        alinhamento: Annotated[
+            Literal["intersecao", "uniao"],
+            Field(
+                description="intersecao: só datas presentes em todas; uniao: todas as datas, "
+                "com null onde faltar."
+            ),
+        ] = "intersecao",
+        serie_deflatora: Annotated[
+            int,
+            Field(gt=0, description="Só para deflacionar e juro real: taxa mensal de inflação."),
+        ] = 433,
+    ) -> RespostaComparacao:
+        """Busca de 2 a 5 séries oficiais do SGS no mesmo período e devolve uma tabela
+        alinhada por data, com transformação opcional por série, avisos e proveniência de
+        cada uma. Exemplos: IPCA, IGP-M e INPC acumulados em 12 meses (reajuste de
+        aluguel); Selic diária em média mensal contra o IPCA.
+
+        Use quando a pergunta envolve mais de uma série; não junte respostas de
+        obter_serie nem faça contas por conta própria. As periodicidades precisam
+        coincidir: leve séries diárias a mensal com media_mensal, fim_de_mes ou
+        acumulado_mensal. Só leitura: consulta api.bcb.gov.br com cache local.
+        Repasse os avisos de cada série (marcados com o código)."""
+        try:
+            return comparar(
+                servico,
+                codigos,
+                data_inicial,
+                data_final,
+                transformacoes,
+                alinhamento,
+                serie_deflatora,
+            )
+        except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Resumir série no período", annotations=so_leitura)
+    def resumir_serie(
+        codigo: Annotated[int, Field(gt=0, description="Código da série no SGS.")],
+        data_inicial: Annotated[
+            date | None,
+            Field(description="Início (AAAA-MM-DD). Padrão: 12 meses atrás (30 dias se diária)."),
+        ] = None,
+        data_final: Annotated[date | None, Field(description="Fim (AAAA-MM-DD). Padrão: hoje.")] = (
+            None
+        ),
+        transformacao: Annotated[
+            str | None,
+            Field(
+                description="Opcional. Resume a série já transformada, ex.: "
+                "acumulado_12_meses. Veja listar_transformacoes."
+            ),
+        ] = None,
+    ) -> ResumoSerie:
+        """Resume uma série oficial do SGS num período, com tudo calculado em código:
+        último valor e data, mínimo, máximo, média, mediana, variação ou acumulado no
+        período, últimos 12 meses, "maior/menor desde" e há quantos dias saiu o último
+        dado, mais uma frase pronta (leitura) e a citação da fonte.
+
+        Use para perguntas como "como está a inflação", "a Selic é a maior desde
+        quando" ou "o desemprego subiu no ano". Para a lista completa de valores use
+        obter_serie. "Maior/menor desde" considera só o período consultado: amplie
+        data_inicial para olhar mais longe. Só leitura, com cache local. Repasse os
+        avisos da resposta."""
+        try:
+            return resumir(servico, codigo, data_inicial, data_final, transformacao)
+        except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            raise ToolError(str(erro)) from erro
+
+    @servidor.tool(title="Corrigir valor por índice ou taxa", annotations=so_leitura)
+    def corrigir_valor(
+        valor: Annotated[
+            float,
+            Field(gt=0, le=1e12, description="Valor em reais a corrigir, ex.: 1000 ou 1234.56."),
+        ],
+        indice: Annotated[
+            IndiceCorrecao,
+            Field(
+                description="ipca, ipca_15, inpc, igpm, igpdi (índices de preços, mensais) ou "
+                "selic, cdi (taxas diárias)."
+            ),
+        ],
+        data_inicial: Annotated[
+            date,
+            Field(
+                description="Data do valor original (AAAA-MM-DD), a partir de 1994-07-01. "
+                "Nos índices de preços só o mês conta."
+            ),
+        ],
+        data_final: Annotated[
+            date | None,
+            Field(description="Data até a qual corrigir (AAAA-MM-DD). Padrão e máximo: hoje."),
+        ] = None,
+    ) -> RespostaCorrecao:
+        """Corrige um valor em reais entre duas datas por um índice de preços (IPCA,
+        IPCA-15, INPC, IGP-M, IGP-DI) ou pela Selic ou CDI, no estilo da Calculadora do
+        Cidadão, e devolve valor corrigido, fator, variação, a regra de datas usada e a
+        fonte.
+
+        Use para "quanto valem hoje R$ 1.000 de 2015", reajuste de aluguel pelo IGP-M
+        ou atualização de dívida. Índices de preços: do mês inicial ao final, os dois
+        inclusive. Selic e CDI: dias úteis da data inicial (inclusive) à final
+        (exclusive). O cálculo é de referência e pode diferir em centavos de sistemas
+        oficiais; repasse os avisos ao usuário. Só leitura, com cache local."""
+        try:
+            # repr devolve o decimal digitado (ex.: 1234.56), sem o ruído binário do float.
+            exato = Decimal(repr(valor))
+            return corrigir(servico, exato, indice, data_inicial, data_final)
         except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
             raise ToolError(str(erro)) from erro
 

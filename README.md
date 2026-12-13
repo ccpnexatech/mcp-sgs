@@ -60,6 +60,10 @@ Roteiros por público, que aparecem no menu de prompts do seu cliente MCP:
 | `buscar_serie` | Termo em português → até 10 séries do catálogo |
 | `descrever_serie` | Código → metadados (unidade, periodicidade, notas) |
 | `obter_serie` | Código, datas e transformação opcional → valores com proveniência |
+| `listar_transformacoes` | Todos os cálculos prontos, com fórmula e quando usar (ou só os que uma série aceita) |
+| `comparar_series` | 2 a 5 séries no mesmo período, alinhadas por data (ex.: IPCA x IGP-M x INPC) |
+| `resumir_serie` | Último valor, mínimo, máximo, média, 12 meses, "maior/menor desde" e frase pronta |
+| `corrigir_valor` | Corrige R$ por IPCA, IPCA-15, INPC, IGP-M, IGP-DI, Selic ou CDI, com a regra de datas |
 | `reportar_lacuna` | Registro local e opcional do que faltou ou deu errado |
 
 ## Instalação e uso
@@ -116,6 +120,11 @@ Cada série tem uma ficha metodológica (documentação oficial, quebras de sér
 | `variacao_12_meses` | nível mensal | Variação contra o mesmo mês do ano anterior |
 | `rebasear` | nível | Primeira data = 100 |
 | `deflacionar` | nível mensal | A preços do mês-base, pelo IPCA (433) ou outra taxa mensal do catálogo |
+| `media_movel_3_meses`, `media_movel_12_meses` | taxa ou nível mensal | Média dos últimos 3 ou 12 meses |
+| `anualizar` | taxa diária ou mensal | Taxa ao ano por juros compostos (252 dias úteis ou 12 meses) |
+| `media_mensal`, `fim_de_mes` | série diária (nível ou outro) | Média do mês ou último valor do mês |
+| `acumulado_mensal` | taxa diária | Selic ou CDI composto no mês |
+| `juro_real`, `juro_real_12_meses` | taxa mensal de juros | Juro real ex-post pela equação de Fisher contra o IPCA (ou outra inflação) |
 
 Todas usam `Decimal` e arredondam para 4 casas só no fim. Quando existe série oficial com o mesmo cálculo (ex.: IPCA acumulado em 12 meses, série 13522), a resposta avisa.
 

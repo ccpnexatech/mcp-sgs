@@ -23,6 +23,7 @@ from mcp_sgs.nucleo.revisao import (
     verificacao_padrao,
 )
 from mcp_sgs.nucleo.transformacoes import (
+    REGISTRO,
     ErroTransformacao,
     TipoValor,
     deflacionar,
@@ -120,6 +121,11 @@ def _menos_meses(dia: date, meses: int) -> date:
     return date(total // 12, total % 12 + 1, 1)
 
 
+def _fim_do_mes(dia: date) -> date:
+    seguinte = date(dia.year + dia.month // 12, dia.month % 12 + 1, 1)
+    return seguinte - timedelta(days=1)
+
+
 def _inicio_padrao(fim: date, periodicidade: Periodicidade | None) -> date:
     if periodicidade == Periodicidade.DIARIA:
         return fim - timedelta(days=30)
@@ -158,6 +164,9 @@ class ServicoSeries:
     def catalogo(self) -> Catalogo:
         return self._catalogo
 
+    def hoje(self) -> date:
+        return self._hoje()
+
     def buscar(self, termo: str, limite: int = 10) -> list[MetadadosSerie]:
         hoje = self._hoje()
         return [metadados(s, self._verificacao, hoje) for s in self._catalogo.buscar(termo, limite)]
@@ -174,6 +183,8 @@ class ServicoSeries:
         transformacao: str | None = None,
         data_base: date | None = None,
         serie_deflatora: int = DEFLATOR_PADRAO,
+        *,
+        max_observacoes: int = MAX_OBSERVACOES,
     ) -> RespostaSerie:
         serie = self._catalogo.por_codigo(codigo)
         avisos: list[str] = []
@@ -182,6 +193,9 @@ class ServicoSeries:
         inicio = inicio or _inicio_padrao(fim, serie.periodicidade if serie else None)
         if inicio > fim:
             raise PeriodoInvalido("A data inicial é posterior à data final.")
+        if transformacao in REGISTRO and REGISTRO[transformacao].agrega_mensal:
+            # Agregação mensal: o mês do início entra inteiro.
+            inicio = date(inicio.year, inicio.month, 1)
 
         if serie is None:
             avisos.append(AVISO_FORA_DO_CATALOGO)
@@ -202,9 +216,9 @@ class ServicoSeries:
             )
 
         observacoes = [o for o in observacoes if inicio <= o.data <= fim]
-        if len(observacoes) > MAX_OBSERVACOES:
+        if len(observacoes) > max_observacoes:
             raise PeriodoInvalido(
-                f"O período gera {len(observacoes)} observações (limite {MAX_OBSERVACOES}). "
+                f"O período gera {len(observacoes)} observações (limite {max_observacoes}). "
                 "Peça um período menor."
             )
         if not observacoes:
@@ -263,17 +277,41 @@ class ServicoSeries:
         resultado = self._fonte.obter(serie.codigo, busca_inicio, fim)
         proveniencias = [resultado.proveniencia]
 
-        if t.usa_deflator:
-            deflator = self._catalogo.por_codigo(serie_deflatora)
+        if t.funcao_com_inflacao is not None:
+            inflacao = self._serie_inflacao(serie_deflatora)
+            taxas = self._fonte.obter(inflacao.codigo, busca_inicio, fim)
+            proveniencias.append(taxas.proveniencia)
+            avisos.append(
+                f"Juro real calculado pela equação de Fisher contra a série {inflacao.codigo} "
+                f"({inflacao.nome}). É juro real ex-post (inflação realizada), não ex-ante."
+            )
+            return (
+                t.funcao_com_inflacao(resultado.observacoes, taxas.observacoes),
+                proveniencias,
+                t.unidade,
+            )
+
+        if t.agrega_mensal:
+            ultimo = max((o.data for o in resultado.observacoes), default=None)
             if (
-                deflator is None
-                or deflator.tipo_valor != TipoValor.TAXA
-                or deflator.periodicidade != Periodicidade.MENSAL
+                ultimo is not None
+                and _fim_do_mes(ultimo) > ultimo
+                and (fim < _fim_do_mes(fim) or fim >= self._hoje())
             ):
-                raise ErroTransformacao(
-                    "A série deflatora precisa estar no catálogo e ser uma taxa mensal "
-                    "(ex.: 433, IPCA)."
+                avisos.append(
+                    f"O mês {ultimo:%m/%Y} está incompleto: o valor usa só os dias publicados "
+                    f"até {ultimo:%d/%m/%Y}."
                 )
+
+        if t.funcao_periodica is not None:
+            return (
+                t.funcao_periodica(resultado.observacoes, serie.periodicidade.value),
+                proveniencias,
+                t.unidade,
+            )
+
+        if t.usa_deflator:
+            deflator = self._serie_inflacao(serie_deflatora)
             nominais = [o for o in resultado.observacoes if o.data >= inicio]
             if not nominais:
                 return [], proveniencias, serie.unidade
@@ -290,3 +328,17 @@ class ServicoSeries:
             return transformadas, proveniencias, f"{serie.unidade}, a preços de {base:%m/%Y}"
 
         return t.funcao(resultado.observacoes), proveniencias, t.unidade
+
+    def _serie_inflacao(self, codigo: int) -> Serie:
+        serie = self._catalogo.por_codigo(codigo)
+        if (
+            serie is None
+            or serie.tipo_valor != TipoValor.TAXA
+            or serie.periodicidade != Periodicidade.MENSAL
+            or serie.tema != "precos"
+        ):
+            raise ErroTransformacao(
+                "A série de inflação (serie_deflatora) precisa estar no catálogo e ser taxa "
+                "mensal de preços (ex.: 433, IPCA; 7478, IPCA-15; 189, IGP-M)."
+            )
+        return serie

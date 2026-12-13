@@ -215,6 +215,9 @@ series:
     tema: juros
     termos: [selic diária, selic over, taxa selic efetiva]
     notas: "Taxa média das operações compromissadas de um dia lastreadas em títulos públicos."
+    equivalentes:
+      acumulado_mensal: 4390
+      anualizar: 1178
     metodologia:
       revisavel: false
     revisao: {status: pendente, por: null}
@@ -274,6 +277,8 @@ series:
     tema: juros
     termos: [cdi, di, certificado de depósito interbancário, rendimento cdi]
     notas: "Taxa DI de um dia. Referência de rentabilidade de aplicações de renda fixa."
+    equivalentes:
+      acumulado_mensal: 4391
     revisao: {status: pendente, por: null}
 
   - codigo: 4391
