@@ -52,7 +52,8 @@ Regras para o assistente:
    período, série revisável pela fonte e série oficial equivalente.
 5. Se faltar série ou transformação, use reportar_lacuna (só grava se o usuário ativou).
 6. Há prompts prontos por público (checar_afirmacao, corrigir_valor_por_indice,
-   panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito).
+   panorama_conjuntura, preparar_dados_pesquisa, explicar_indicador, acompanhar_credito,
+   boletim_do_dia, simular_investimento, explicar_para_investidor).
 """
 
 _DESCRICAO_TRANSFORMACOES = "; ".join(f"{t.nome}: {t.descricao}" for t in REGISTRO.values())
