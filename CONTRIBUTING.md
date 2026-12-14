@@ -20,6 +20,7 @@ Obrigado pelo interesse. As maiores ajudas agora são: revisar metodologicamente
 
 - Nenhum valor de série é escrito à mão no código. Valores de referência ficam em `testes/referencias/`, com link da fonte oficial e data da consulta.
 - Todo cálculo econômico é uma função pura, com teste contra valor oficial.
+- Cenários de aceitação em Gherkin (português) ficam em `testes/aceitacao/funcionalidades/` e rodam no `uv run pytest` via pytest-bdd, falando com o servidor como um cliente MCP. Etiquetas: `@critico`, `@sgs-fora` (usa dados gravados, sem rede; `uv run pytest -m sgs_fora` roda só esses), `@pendente` (vira xfail) e `@defeito`. Cenário que diverge do comportamento atual entra em `DIVERGENCIAS` no `conftest.py`, com o motivo, até o mantenedor decidir; o teste não é ajustado em silêncio.
 - Testes da CI não acessam a rede.
 
 ## Revisão metodológica do catálogo

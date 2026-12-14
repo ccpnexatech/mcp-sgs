@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal
 
+import pytest
+
 from mcp_sgs.nucleo.catalogo import catalogo_padrao
 from mcp_sgs.nucleo.copom import (
     Agenda,
@@ -15,7 +17,7 @@ from mcp_sgs.nucleo.copom import (
     painel_mercado,
     proximos_eventos,
 )
-from mcp_sgs.nucleo.fonte import Observacao
+from mcp_sgs.nucleo.fonte import ErroFonte, Observacao, ResultadoSerie
 from mcp_sgs.nucleo.revisao import Verificacao
 from mcp_sgs.nucleo.servico import ServicoSeries
 from testes.falsos import FonteFalsa, mensal
@@ -132,3 +134,44 @@ def test_painel_tem_um_item_por_indicador_com_data() -> None:
     assert por_nome["Juro real ex-post em 12 meses (Selic x IPCA)"].valor is not None
     assert r.proxima_reuniao_copom is not None
     assert len(r.como_citar) == 7
+
+
+class FonteParcial(FonteFalsa):
+    """Falha só para os códigos indicados."""
+
+    def __init__(self, dados: dict[int, list[Observacao]], fora: set[int]) -> None:
+        super().__init__(dados)
+        self.fora = fora
+
+    def obter(self, codigo: int, inicio: date, fim: date) -> ResultadoSerie:
+        if codigo in self.fora:
+            raise ErroFonte(f"HTTP 503 na série {codigo}")
+        return super().obter(codigo, inicio, fim)
+
+
+def test_painel_item_que_falha_vem_com_valor_nulo_e_erro() -> None:
+    dados = {1: [Observacao(data=date(2026, 12, 12), valor=Decimal("5.40"))]}
+    fonte = FonteParcial(dados, fora={432})
+    srv = ServicoSeries(fonte, catalogo_padrao(), hoje=lambda: HOJE, verificacao=Verificacao())
+    r = painel_mercado(srv, None, agenda(date(2027, 1, 27)))
+    por_nome = {i.indicador: i for i in r.itens}
+    assert len(r.itens) == 7
+    meta = por_nome["Meta Selic"]
+    assert meta.valor is None and meta.data is None
+    assert meta.erro is not None and "503" in meta.erro
+    assert meta.unidade == "% a.a."
+    assert por_nome["CDI ao ano (base 252)"].unidade == "% a.a."
+    assert por_nome["Dólar (venda)"].erro is None
+    assert por_nome["Dólar (venda)"].valor == Decimal("5.40")
+
+
+def test_painel_sem_nenhum_indicador_levanta_erro() -> None:
+    codigos = {432, 1178, 12, 433, 13522, 4390, 1}
+    srv = ServicoSeries(
+        FonteParcial({}, fora=codigos),
+        catalogo_padrao(),
+        hoje=lambda: HOJE,
+        verificacao=Verificacao(),
+    )
+    with pytest.raises(ErroFonte, match="nenhum indicador foi coletado"):
+        painel_mercado(srv, None, agenda(date(2027, 1, 27)))

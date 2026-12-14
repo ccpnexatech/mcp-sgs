@@ -7,6 +7,7 @@ das ferramentas são revisadas pelo mantenedor (regra de segurança da carta).
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -105,13 +106,16 @@ def criar_servidor(
     focus: FonteFocus | None = None,
     sidra: FonteSidra | None = None,
     tesouro: FonteTesouro | None = None,
+    hoje: Callable[[], date] | None = None,
 ) -> MCPServer:
     """Monta o servidor. Focus (fase 3), SIDRA (fase 4) e Tesouro Direto (ADR 0016) só
     entram com ``MCP_SGS_FOCUS=1`` / ``MCP_SGS_SIDRA=1`` / ``MCP_SGS_TESOURO=1`` ou
-    passando a fonte."""
-    servico = ServicoSeries(
-        fonte=fonte or FonteComCache(FonteSGS(), CacheEmDisco()),
-        catalogo=catalogo_padrao(),
+    passando a fonte. ``hoje`` fixa a data corrente (testes de aceitação)."""
+    fonte_sgs = fonte or FonteComCache(FonteSGS(), CacheEmDisco())
+    servico = (
+        ServicoSeries(fonte=fonte_sgs, catalogo=catalogo_padrao())
+        if hoje is None
+        else ServicoSeries(fonte=fonte_sgs, catalogo=catalogo_padrao(), hoje=hoje)
     )
     registro = lacunas or RegistroLacunas()
     servidor = MCPServer(
@@ -496,9 +500,13 @@ def criar_servidor(
 
         Use para boletins diários e perguntas do tipo "como está o mercado hoje"; para
         a história de um indicador use resumir_serie ou obter_serie. Índices mensais
-        têm data semanas atrás: repasse a data de cada item e os avisos. Só leitura,
-        com cache local."""
-        return _painel(servico, data)
+        têm data semanas atrás: repasse a data de cada item e os avisos. Indicador que
+        falhou vem com valor nulo e erro preenchido; se nenhum foi coletado, a chamada
+        retorna erro. Só leitura, com cache local."""
+        try:
+            return _painel(servico, data)
+        except (ErroFonte, PeriodoInvalido) as erro:
+            raise ToolError(str(erro)) from erro
 
     @servidor.tool(title="Histórico de decisões do Copom", annotations=so_leitura)
     def historico_copom(
