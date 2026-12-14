@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mcp_sgs.nucleo.fonte import ErroFonte, PeriodoInvalido, Proveniencia
 from mcp_sgs.nucleo.servico import ServicoSeries
-from mcp_sgs.nucleo.transformacoes import ErroTransformacao
+from mcp_sgs.nucleo.transformacoes import REGISTRO, ErroTransformacao
 
 SERIE_META_SELIC = 432
 MAX_DIAS_HISTORICO = 12000
@@ -302,6 +302,11 @@ class ItemPainel(BaseModel):
     codigo: int
     transformacao: str | None
     revisao_metodologica: str
+    erro: str | None = Field(
+        default=None,
+        description="Motivo da falha quando o indicador não pôde ser consultado; "
+        "nesse caso valor e data vêm nulos.",
+    )
 
 
 class PainelMercado(BaseModel):
@@ -330,7 +335,10 @@ ITENS_PAINEL: tuple[tuple[str, int, str | None, int], ...] = (
 def painel_mercado(
     servico: ServicoSeries, data: date | None = None, agenda: Agenda | None = None
 ) -> PainelMercado:
-    """Último valor de cada indicador publicado até ``data`` (padrão: hoje)."""
+    """Último valor de cada indicador publicado até ``data`` (padrão: hoje).
+
+    Indicador que falhou entra com valor nulo e ``erro`` preenchido. Se nenhum foi
+    coletado, levanta ``ErroFonte``: um painel vazio não pode parecer sucesso."""
     hoje = min(data or servico.hoje(), servico.hoje())
     itens: list[ItemPainel] = []
     proveniencia: list[Proveniencia] = []
@@ -340,6 +348,22 @@ def painel_mercado(
         try:
             r = servico.obter(codigo, hoje - timedelta(days=janela), hoje, transformacao)
         except (ErroFonte, PeriodoInvalido, ErroTransformacao) as erro:
+            # O item continua no painel, com valor nulo e o erro preenchido: quem lê a
+            # resposta por máquina não pode tomar a ausência como "nada a mostrar".
+            meta = servico.descrever(codigo)
+            unidade = REGISTRO[transformacao].unidade if transformacao else None
+            itens.append(
+                ItemPainel(
+                    indicador=indicador,
+                    valor=None,
+                    unidade=unidade or (meta.unidade if meta else "não informada"),
+                    data=None,
+                    codigo=codigo,
+                    transformacao=transformacao,
+                    revisao_metodologica=meta.revisao_metodologica if meta else "fora_do_catalogo",
+                    erro=str(erro),
+                )
+            )
             avisos.append(f"[{indicador}] não consultado: {erro}")
             continue
         ultimo = next((p for p in reversed(r.observacoes) if p.valor is not None), None)
@@ -360,6 +384,12 @@ def painel_mercado(
         avisos.extend(f"[série {codigo}] {a}" for a in r.avisos if "sem valor (null)" not in a)
         proveniencia.extend(r.proveniencia)
         citacoes.append(r.como_citar)
+    if all(i.erro is not None for i in itens):
+        motivos = "; ".join(f"{i.indicador}: {i.erro}" for i in itens)
+        raise ErroFonte(
+            "Painel indisponível: nenhum indicador foi coletado (a fonte pode estar fora do "
+            f"ar). Tente de novo mais tarde. Motivos: {motivos}"
+        )
     proximas = proximos_eventos(hoje, "copom", 1, agenda)
     avisos.append(
         "Cada indicador tem a própria data: índices mensais saem semanas depois do mês de "
