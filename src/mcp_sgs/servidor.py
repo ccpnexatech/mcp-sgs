@@ -137,14 +137,28 @@ def criar_servidor(
             Field(
                 min_length=1,
                 max_length=100,
-                description="Termo em português, ex.: 'inflação', 'selic', 'desemprego'.",
+                description="Termo em português ou código SGS, ex.: 'inflação', 'selic', "
+                "'desemprego', '433'. Acento e caixa são ignorados.",
             ),
         ],
         limite: Annotated[
-            int, Field(ge=1, le=10, description="Máximo de séries devolvidas (1 a 10).")
+            int,
+            Field(
+                ge=1,
+                le=10,
+                description="Máximo de séries devolvidas (1 a 10), as mais relevantes primeiro.",
+            ),
         ] = 10,
     ) -> ResultadoBusca:
-        """Procura até 10 séries no catálogo curado a partir de um termo em português."""
+        """Procura séries no catálogo curado (não na API do Banco Central) a partir de um
+        termo em português e devolve os metadados de cada uma, com o código SGS.
+
+        Use como primeiro passo quando não souber o código: depois passe o código a
+        obter_serie para os valores ou a descrever_serie para a ficha completa. Se já
+        souber o código, vá direto a obter_serie. A busca ignora acento e caixa, aceita
+        sinônimos ('inflação' acha o IPCA) e o próprio código; ordena pela relevância
+        (termo exato antes de nome e notas). Lista vazia vem com observação: tente um
+        sinônimo, use obter_serie se souber o código ou registre com reportar_lacuna."""
         series = servico.buscar(termo, limite)
         return ResultadoBusca(
             termo=termo,
@@ -213,7 +227,12 @@ def criar_servidor(
         decimal exato. Só leitura: consulta api.bcb.gov.br, divide períodos longos em
         janelas de 10 anos e guarda o resultado em cache local por 12 horas. Séries
         fora do catálogo são aceitas, sem transformação e com aviso. Repasse ao usuário
-        os avisos da resposta (nível da revisão, quebras de série, série oficial equivalente)."""
+        os avisos da resposta (nível da revisão, quebras de série, série oficial equivalente).
+
+        Parâmetros combinados: data_final no futuro vira hoje; com transformação
+        mensal (media_mensal, fim_de_mes, acumulado_mensal) o mês de data_inicial entra
+        inteiro. serie_deflatora só vale para deflacionar e juro_real_*; data_base só
+        para deflacionar. Nas demais transformações os dois são ignorados."""
         try:
             return servico.obter(
                 codigo, data_inicial, data_final, transformacao, data_base, serie_deflatora
@@ -295,7 +314,12 @@ def criar_servidor(
         obter_serie nem faça contas por conta própria. As periodicidades precisam
         coincidir: leve séries diárias a mensal com media_mensal, fim_de_mes ou
         acumulado_mensal. Só leitura: consulta api.bcb.gov.br com cache local.
-        Repasse os avisos de cada série (marcados com o código)."""
+        Repasse os avisos de cada série (marcados com o código).
+
+        Parâmetros combinados: a transformação de cada série é aplicada antes do
+        alinhamento, então intersecao compara só as datas que sobram em todas depois
+        do cálculo. serie_deflatora vale para todas as séries com deflacionar ou
+        juro_real_*."""
         try:
             return comparar(
                 servico,
@@ -512,10 +536,16 @@ def criar_servidor(
     def historico_copom(
         data_inicial: Annotated[
             date | None,
-            Field(description="Início (AAAA-MM-DD). null = 3 anos atrás."),
+            Field(
+                description="Início (AAAA-MM-DD), inclusivo. null = começo do mês 3 anos "
+                "antes de data_final; amplie para ver ciclos mais antigos."
+            ),
         ],
         data_final: Annotated[
-            date | None, Field(description="Fim (AAAA-MM-DD). Padrão: hoje.")
+            date | None,
+            Field(
+                description="Fim (AAAA-MM-DD), inclusivo. Padrão: hoje; datas futuras viram hoje."
+            ),
         ] = None,
     ) -> HistoricoCopom:
         """Lista as decisões do Copom sobre a meta Selic no período (alta, corte ou
@@ -525,7 +555,10 @@ def criar_servidor(
         Use para "quantos cortes no ciclo", "desde quando a Selic está em X" ou "o que
         o Copom decidiu na última reunião". Manutenções só aparecem para reuniões da
         agenda curada (2026 em diante); antes disso só as mudanças. Não prevê a próxima
-        decisão. Só leitura, com cache local; repasse os avisos."""
+        decisão; para a data da próxima reunião sem o histórico use proximos_eventos.
+        Só leitura: consulta a série 432 na API do Banco Central e guarda em cache local
+        por 12 horas. O ciclo é contado dentro da janela pedida; se a meta atual vigora
+        desde antes dela, a resposta avisa para ampliar data_inicial. Repasse os avisos."""
         try:
             return _historico(servico, data_inicial, data_final)
         except (ErroFonte, PeriodoInvalido) as erro:
@@ -538,16 +571,26 @@ def criar_servidor(
     def proximos_eventos(
         tipo: Annotated[
             TipoEvento | None,
-            Field(description="copom, ipca ou ipca_15; null = todos os tipos."),
+            Field(
+                description="copom, ipca ou ipca_15; null = todos os tipos. Hoje só copom "
+                "tem datas na agenda."
+            ),
         ],
-        limite: Annotated[int, Field(ge=1, le=20, description="Máximo de eventos (1 a 20).")] = 5,
+        limite: Annotated[
+            int,
+            Field(
+                ge=1, le=20, description="Máximo de eventos (1 a 20), os mais próximos primeiro."
+            ),
+        ] = 5,
     ) -> ProximosEventos:
         """Próximas datas da agenda curada (reuniões do Copom 2026 e 2027), com a fonte de
         cada data. Responde "quando é o próximo Copom" sem chutar.
 
         Não consulta a API do Banco Central: lê um arquivo revisado à mão, que não prevê
         reuniões extraordinárias. Datas de IPCA e IPCA-15 ainda não estão na agenda;
-        a resposta avisa quando faltar algo."""
+        a resposta avisa quando faltar algo. Use para datas futuras; para decisões já
+        tomadas use historico_copom. Devolve os eventos de hoje em diante, em ordem de
+        data, até o limite; lista vazia quando a agenda acaba, com aviso."""
         return _proximos(servico.hoje(), tipo, limite)
 
     @servidor.tool(
@@ -557,20 +600,45 @@ def criar_servidor(
         ),
     )
     def reportar_lacuna(
-        tipo: Annotated[TipoLacuna, Field(description="Categoria do problema.")],
+        tipo: Annotated[
+            TipoLacuna,
+            Field(
+                description="Categoria: serie_ausente (fora do catálogo), "
+                "transformacao_ausente (cálculo que não existe), valor_divergente (difere "
+                "da fonte oficial), metadado_errado, erro (falha de ferramenta) ou outro."
+            ),
+        ],
         codigo_serie: Annotated[
-            int | None, Field(gt=0, description="Código SGS envolvido, se houver.")
+            int | None,
+            Field(gt=0, description="Código SGS envolvido, se houver; null quando não há série."),
         ] = None,
         transformacao: Annotated[
-            str | None, Field(max_length=40, description="Nome curto, ex.: media_movel.")
+            str | None,
+            Field(
+                max_length=40,
+                description="Nome curto da transformação pedida, ex.: media_movel; "
+                "null se não se aplica.",
+            ),
         ] = None,
         detalhe: Annotated[
             str,
-            Field(max_length=280, description="Até 280 caracteres, sem dados pessoais."),
+            Field(
+                max_length=280,
+                description="O que faltou, em até 280 caracteres, sem dados pessoais "
+                "(e-mails e números longos são removidos).",
+            ),
         ] = "",
     ) -> ResultadoLacuna:
-        """Registra localmente o que faltou ou deu errado. Só grava se o usuário ativou
-        (MCP_SGS_LACUNAS=1). Nada é enviado para fora da máquina."""
+        """Registra localmente o que faltou ou deu errado no servidor, para o mantenedor
+        priorizar melhorias: série ausente do catálogo, transformação que não existe,
+        valor que diverge da fonte oficial, metadado errado ou erro de ferramenta.
+
+        Use depois que outra ferramenta falhar ou não atender (ex.: buscar_serie vazio,
+        transformação recusada por obter_serie), nunca para registrar a pergunta do
+        usuário nem dados pessoais. Não corrige nada nem substitui uma resposta: diga
+        ao usuário o que faltou. Só grava se o usuário ativou (MCP_SGS_LACUNAS=1); sem
+        isso devolve registrado=false sem efeito. Grava em arquivo local, sem enviar
+        nada para fora da máquina; e-mails e números longos no detalhe são removidos."""
         try:
             lacuna = registro.registrar(tipo, codigo_serie, transformacao, detalhe)
         except ValueError as erro:
