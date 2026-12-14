@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não publicado]
 
+### Adicionado
+
+- Cenários de aceitação em Gherkin (descoberta, transformações, mercado e Copom, renda fixa) executados com pytest-bdd contra o servidor MCP, sem rede, em `testes/aceitacao/`.
+
+### Corrigido
+
+- `painel_mercado` com o SGS fora do ar devolvia `itens` vazio e `isError=false`, com a falha só nos avisos. Agora o indicador que falha vem com valor nulo e `erro` preenchido, e se nenhum foi coletado a chamada retorna erro.
+
 ## [0.2.0] - 2026-12-13
 
 Release no GitHub, ainda sem publicação no PyPI. Vêm ligadas por padrão 13 ferramentas, todas sobre o SGS. Focus, SIDRA e Tesouro Direto continuam atrás de `MCP_SGS_FOCUS=1`, `MCP_SGS_SIDRA=1` e `MCP_SGS_TESOURO=1`. Nenhuma série do catálogo está marcada como `revisada` ainda.

@@ -28,6 +28,7 @@ mcp-sgs = "mcp_sgs.transporte.stdio:main"
 dev = [
     "mypy>=1.13",
     "pytest>=8.3",
+    "pytest-bdd>=8.1",
     "ruff>=0.8",
     "tdqs==0.1.0",
     "types-pyyaml>=6.0.12.20261206",
@@ -67,3 +68,9 @@ files = ["src", "testes", "scripts"]
 [tool.pytest.ini_options]
 testpaths = ["testes"]
 addopts = "-ra --strict-markers"
+# Etiquetas dos cenários Gherkin em testes/aceitacao (@sgs-fora vira sgs_fora).
+markers = [
+    "critico: cenário de aceitação crítico",
+    "sgs_fora: depende de valores do SGS; roda com dados gravados, sem rede",
+    "defeito: reproduz um defeito observado",
+]
